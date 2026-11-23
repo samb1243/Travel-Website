@@ -227,7 +227,7 @@ and country).
 
 ### Checklist
 
-- Two views, switched at the top:
+- Three views, switched at the top (the address remembers which: `#payment`, `#packing`):
   - **Booking & buying**: To book → To buy → Booked → Bought → Already have → No booking
     needed. Tap the circle to mark something booked (or bought); tap again to undo.
   - **Payment**: To pay → Pay on arrival → Paid → "Payment not set" (priced, but no payment
@@ -240,6 +240,29 @@ and country).
 - An item still to book with a "Booking" link shows it as a button, so you can book in one tap.
 - On a copied trip, items whose original had a confirmation show **Add your confirmation**
   until you add your own confirmation number or link.
+
+### Packing
+
+The Checklist's third view.
+
+- **Your list** is yours alone, even on a trip planned together: nobody else sees or changes it.
+  **Suggest a list** starts it with what most people take on this kind of trip: the basics
+  (documents, chargers, toiletries, medicines), extras for each of the trip's types (hiking
+  boots, swimwear, a rail pass…), and everyday clothes for the trip's length (about a week's
+  worth, then wash). Remove what you don't need.
+- **Add something** at the top: "3 t-shirts" or "socks x5" sets the quantity, and the kind
+  (clothes, electronics…) is guessed from the name. Tap a name to change it or remove it; tap
+  the circle when it's in the bag.
+- **Shared with the group** (trips planned together): things one person brings for everyone,
+  like a first aid kit. Switch on **For the group** before adding; tap one to say who's
+  bringing it ("Lukas brings it").
+- The **⋮** menu: add the suggestions again (only what's missing), **Save as my list for next
+  time** and start a later trip's list from it, and **Untick everything** for the way home
+  (your list and what you're bringing).
+- Packing lists are never on public or unlisted pages and aren't copied. When someone leaves
+  a trip, their list goes and they're no longer bringing anything. Saved offline with the
+  Checklist (read-only).
+- In the demo data, Lukas and Sophie's rail trip has a shared list.
 
 ### Map
 
@@ -277,6 +300,26 @@ and country).
   stop's stays, so a flight filed under a stop doesn't inflate them.
 - The 5 biggest costs; tap one to edit it. Items without a price are counted and mentioned,
   but not included in totals.
+
+### Spending on the trip
+
+The Budget tab's **Spent on the trip** card is for what you spend while travelling (coffee,
+taxis, tickets), apart from the planned bookings.
+
+- **Add spending:** the amount ("4.50" or "4,50"), its currency (kept for the next entry, handy
+  abroad), what it was for, and the kind (food & drink, getting around…). **Date, who paid and
+  split** sets the day (today during the trip, otherwise its first or last day) and, on trips
+  planned together, who paid and who shares it (you and everyone, by default).
+- Entries are listed by day with daily totals, and by kind. Other currencies are converted
+  into the trip's at today's rates. Tap one to change or remove it.
+- **With a budget:** "€446 left to spend after bookings: about €33 a day for 14 days", i.e. the
+  budget minus the planned bookings and what's been spent, over the trip days still to come.
+- **Who paid** counts spending too, so settling up covers everything.
+- **No connection?** The entry is kept on the phone ("waiting to be sent") and sent as soon as
+  you're back online, or with **Send now**. Each entry carries its own id, so it's never added
+  twice. Waiting entries belong to the account that made them and are deleted at logout.
+- The trip's planners all see the spending; it's never on public or unlisted pages, and isn't
+  copied. In the demo data, Lukas and Sophie's rail trip has a few entries.
 
 ### Place search
 
@@ -431,7 +474,7 @@ private trips") are enforced, and where.
 
 **Permissions: users can only edit their own trips**
 - Every server action is a public HTTP endpoint, so each one checks the caller itself before
-  touching data, whatever the UI sends (`src/server/actions/*`). There are 33, and nothing else
+  touching data, whatever the UI sends (`src/server/actions/*`). There are 43, and nothing else
   is exported from those files (anything exported from a `"use server"` file becomes callable).
 - Access checks live in one place, `src/server/permissions.ts`: `requireTripEditor`,
   `requireStopEditor` and `requireItemEditor` allow the owner and members; `requireTripOwner`
@@ -527,6 +570,10 @@ production build:
   you to log in.
 - **Copying** a public trip from Explore, without its owner's personal details.
 - **Planning together:** a member sees the shared trip, confirmation numbers and who owes what.
+- **Packing:** start a list from suggestions, tick things off, add with a quantity, see who's
+  bringing the group's shared things.
+- **Spending:** add an entry (with a decimal comma), then one with the connection off: it waits
+  on the device and is sent when the connection comes back.
 - **Offline:** after visiting My trips, an upcoming trip opens with the connection off.
 
 ```powershell

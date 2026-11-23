@@ -2,8 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ChecklistView } from "@/components/checklist/checklist-view";
+import { PackingView } from "@/components/checklist/packing-view";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toDateOnly } from "@/lib/dates";
+import { nightsAway, packingTripLabel } from "@/lib/packing";
+import { primaryTripType, TRIP_TYPE_META } from "@/lib/trip-types";
+import { getPackingList } from "@/server/packing";
+import { getTripPeople } from "@/server/people";
 import { loadEditorTrip } from "@/server/trip-page";
 import { getTripBuilderData } from "@/server/trips";
 
@@ -19,12 +24,23 @@ export default function ChecklistPage({ params }: PageProps<"/trips/[id]/checkli
 
 async function Checklist({ params }: { params: Promise<{ id: string }> }) {
   const { trip, user } = await loadEditorTrip(params, "/checklist");
-  const data = await getTripBuilderData(trip.id, user.id);
+  const [data, packing, { people }] = await Promise.all([
+    getTripBuilderData(trip.id, user.id),
+    getPackingList(trip.id, user.id),
+    getTripPeople(trip.id, user.id),
+  ]);
   if (!data) notFound();
 
   // Items already come sorted by time; the checklist regroups them by status.
   const items = [...data.stops.flatMap((s) => s.items), ...data.tripItems];
   const stops = data.stops.map(({ id, name, arriveOn }) => ({ id, name, arriveOn }));
+
+  const type = primaryTripType(trip.types);
+  const hasDates = Boolean(trip.startDate && trip.endDate);
+  const suggestionFor = packingTripLabel(
+    type === "OTHER" ? null : TRIP_TYPE_META[type].label,
+    hasDates ? nightsAway(toDateOnly(trip.startDate!), toDateOnly(trip.endDate!)) : null,
+  );
 
   return (
     <ChecklistView
@@ -33,6 +49,15 @@ async function Checklist({ params }: { params: Promise<{ id: string }> }) {
       today={toDateOnly(new Date())}
       items={items}
       stops={stops}
+      packing={
+        <PackingView
+          tripId={trip.id}
+          viewerId={user.id}
+          people={people.map(({ id, name }) => ({ id, name }))}
+          data={packing}
+          suggestionFor={suggestionFor}
+        />
+      }
     />
   );
 }

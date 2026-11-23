@@ -3,7 +3,7 @@
 import { ItemPrice } from "@/components/builder/item-price";
 import { CategoryTile } from "@/components/builder/category-tile";
 import Link from "next/link";
-import { useOptimistic, useState, useTransition, type MouseEvent } from "react";
+import { useOptimistic, useState, useSyncExternalStore, useTransition, type MouseEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { AlarmClockIcon, CalendarXIcon, CheckIcon, ChevronDownIcon, ClipboardListIcon, ExternalLinkIcon, PartyPopperIcon } from "lucide-react";
 import { AddedBy } from "@/components/builder/item-card";
@@ -83,6 +83,7 @@ export function ChecklistView({
   today,
   items,
   stops,
+  packing,
 }: {
   tripId: string;
   currency: string;
@@ -90,6 +91,8 @@ export function ChecklistView({
   today: string;
   items: BuilderItem[];
   stops: Pick<BuilderStop, "id" | "name" | "arriveOn">[];
+  /** The packing list, shown as the third view */
+  packing: ReactNode;
 }) {
   // Changes show at once; the server's data replaces them when the action finishes.
   const [shown, applyChange] = useOptimistic(items, (current, change: Change) =>
@@ -97,7 +100,7 @@ export function ChecklistView({
   );
   const [, startTransition] = useTransition();
   const [sheet, setSheet] = useState<ItemSheetState>(null);
-  const [view, setView] = useState<View>("booking");
+  const view = useSyncExternalStore(subscribeTab, readTab, () => "booking" as const);
 
   function changeStatus(item: BuilderItem, status: ItemStatus, offerUndo = true) {
     if (item.status === status) return;
@@ -153,9 +156,27 @@ export function ChecklistView({
     }
   }
 
+  const paying = buildChecklist(shown, stops, today, PAYMENT_ORDER, paymentGroupOf);
+  const leftToPay = paying.groups.TO_PAY.length;
+  const tabs = <ViewTabs view={view} onChange={setView} leftToPay={leftToPay} />;
+
+  if (view === "packing") {
+    return (
+      <div className="mx-auto max-w-2xl space-y-6">
+        {tabs}
+        {/* Its own wrapper: the list arrives from the server page, and React wants it on its own, not beside the tabs */}
+        <div role="tabpanel" aria-label="Packing">
+          {packing}
+        </div>
+      </div>
+    );
+  }
+
   if (items.length === 0) {
     return (
-      <EmptyState
+      <div className="mx-auto max-w-2xl space-y-6">
+        {tabs}
+        <EmptyState
         icon={ClipboardListIcon}
         title="Nothing to check off yet"
         action={
@@ -165,22 +186,22 @@ export function ChecklistView({
         }
       >
         Add flights, stays and activities to your stops and they&apos;ll show up here, grouped by whether they&apos;re booked.
-      </EmptyState>
+        </EmptyState>
+      </div>
     );
   }
 
   const counts = countStatuses(shown);
   const booking = buildChecklist(shown, stops, today, BOOKING_ORDER, bookingGroupOf);
-  const paying = buildChecklist(shown, stops, today, PAYMENT_ORDER, paymentGroupOf);
   const { dueSoon, overdue } = booking;
   const sections =
     view === "booking"
       ? BOOKING_ORDER.map((k) => ({ key: k, meta: BOOKING_GROUPS[k], entries: booking.groups[k] }))
       : PAYMENT_ORDER.map((k) => ({ key: k, meta: PAYMENT_GROUPS[k], entries: paying.groups[k] }));
-  const leftToPay = paying.groups.TO_PAY.length;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
+      {tabs}
       <div className="space-y-3 rounded-2xl border bg-card p-4">
         <BookingProgress counts={counts} size="lg" />
         {dueSoon > 0 ? (
@@ -200,31 +221,6 @@ export function ChecklistView({
             ? "Tap a circle to mark something booked or bought. Tap a status to pick another, or anywhere else on a card to edit it."
             : "Tap a circle to mark something paid. Tap a status to pick another, or anywhere else on a card to edit it."}
         </p>
-      </div>
-
-      {/* Two ways to look at it: booking & buying, or payment */}
-      <div role="tablist" aria-label="Checklist view" className="grid grid-cols-2 gap-1 rounded-2xl border bg-card p-1">
-        {(
-          [
-            ["booking", "Booking & buying"],
-            ["payment", "Payment"],
-          ] as const
-        ).map(([v, label]) => (
-          <button
-            key={v}
-            type="button"
-            role="tab"
-            aria-selected={view === v}
-            onClick={() => setView(v)}
-            className={cn(
-              "min-h-11 rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-              view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent",
-            )}
-          >
-            {label}
-            {v === "payment" && leftToPay > 0 ? <span className="ml-1.5 tabular-nums">· {leftToPay} to pay</span> : null}
-          </button>
-        ))}
       </div>
 
       {view === "booking" && counts.TO_BOOK + counts.TO_BUY === 0 ? (
@@ -497,5 +493,63 @@ function StatusMenu({
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+type Tab = View | "packing";
+const TABS: [Tab, string][] = [
+  ["booking", "Booking & buying"],
+  ["payment", "Payment"],
+  ["packing", "Packing"],
+];
+const isTab = (v: string): v is Tab => TABS.some(([t]) => t === v);
+
+// The view lives in the address (#packing, #payment), so a reload or a link opens it
+const tabListeners = new Set<() => void>();
+function subscribeTab(listener: () => void) {
+  tabListeners.add(listener);
+  window.addEventListener("hashchange", listener);
+  return () => {
+    tabListeners.delete(listener);
+    window.removeEventListener("hashchange", listener);
+  };
+}
+function readTab(): Tab {
+  const hash = window.location.hash.slice(1);
+  return isTab(hash) ? hash : "booking";
+}
+function setView(next: Tab) {
+  const { pathname, search } = window.location;
+  // null, as Next.js expects: it then keeps the new address (hash included) in its router
+  history.replaceState(null, "", next === "booking" ? pathname + search : `${pathname}${search}#${next}`);
+  tabListeners.forEach((l) => l());
+}
+
+/** Three ways to look at the checklist: booking & buying, payment, or packing */
+function ViewTabs({ view, onChange, leftToPay }: { view: Tab; onChange: (v: Tab) => void; leftToPay: number }) {
+  return (
+    <div role="tablist" aria-label="Checklist view" className="grid grid-cols-3 gap-1 rounded-2xl border bg-card p-1">
+      {TABS.map(([v, label]) => (
+        <button
+          key={v}
+          type="button"
+          role="tab"
+          aria-selected={view === v}
+          onClick={() => onChange(v)}
+          className={cn(
+            "min-h-11 rounded-xl px-2 text-sm leading-tight font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+            view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent",
+          )}
+        >
+          {label}
+          {v === "payment" && leftToPay > 0 ? (
+            <span className="ml-1 tabular-nums">
+              · {leftToPay}
+              <span className="sr-only"> to pay</span>
+            </span>
+          ) : null}
+        </button>
+      ))}
+    </div>
   );
 }

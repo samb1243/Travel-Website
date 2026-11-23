@@ -10,6 +10,7 @@ import { summariseSplit, type SplitPerson } from "@/lib/split";
 import { cn } from "@/lib/utils";
 import { deleteSettlement, recordSettlement } from "@/server/actions/split";
 import type { SettlementRow } from "@/server/split";
+import type { ExpenseRow } from "@/server/spending";
 import type { BuilderItem } from "@/server/trips";
 
 export type SplitCardData = { people: SplitPerson[]; settlements: SettlementRow[]; viewerId: string };
@@ -22,11 +23,14 @@ export function SplitCard({
   tripId,
   currency,
   items,
+  expenses = [],
   split,
 }: {
   tripId: string;
   currency: string;
   items: BuilderItem[];
+  /** Spending on the trip counts too */
+  expenses?: Pick<ExpenseRow, "amountInTripCurrency" | "paidById" | "splitWith">[];
   split: SplitCardData;
 }) {
   const [pending, start] = useTransition();
@@ -36,7 +40,10 @@ export function SplitCard({
 
   const s = summariseSplit(
     split.people,
-    items.map((i) => ({ amount: i.costInTripCurrency ?? 0, paidById: i.paidById, splitWith: i.splitWith })),
+    [
+      ...items.map((i) => ({ amount: i.costInTripCurrency ?? 0, paidById: i.paidById, splitWith: i.splitWith })),
+      ...expenses.map((e) => ({ amount: e.amountInTripCurrency ?? 0, paidById: e.paidById, splitWith: e.splitWith })),
+    ],
     split.settlements.map(({ fromId, toId, amount }) => ({ fromId, toId, amount })),
   );
 

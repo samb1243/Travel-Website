@@ -19,6 +19,8 @@ import { setProfilePhoto, updateProfile } from "@/server/actions/profile";
 import { deleteSettlement, recordSettlement } from "@/server/actions/split";
 import { deleteDocument } from "@/server/actions/documents";
 import { setEmailReminders } from "@/server/actions/reminders";
+import { addExpense, deleteExpense, updateExpense } from "@/server/actions/spending";
+import { addPackingItem, deletePackingItem, savePackingList, setPacked, startPackingList, unpackAll, updatePackingItem } from "@/server/actions/packing";
 import { loadEditorTrip } from "@/server/trip-page";
 import { getTripBuilderData, getTripForEditor } from "@/server/trips";
 import type { CurrentUser } from "@/server/session";
@@ -209,6 +211,16 @@ describe("signed out", () => {
     ["deleteSettlement", () => deleteSettlement("any-id")],
     ["deleteDocument", () => deleteDocument("any-id")],
     ["setEmailReminders", () => setEmailReminders(false)],
+    ["startPackingList", () => startPackingList(fixture.trip.id, "suggested")],
+    ["addPackingItem", () => addPackingItem(fixture.trip.id, { name: "Socks" })],
+    ["updatePackingItem", () => updatePackingItem("any-id", { name: "Socks", category: "CLOTHES", quantity: 1 })],
+    ["setPacked", () => setPacked("any-id", true)],
+    ["deletePackingItem", () => deletePackingItem("any-id")],
+    ["unpackAll", () => unpackAll(fixture.trip.id)],
+    ["savePackingList", () => savePackingList(fixture.trip.id)],
+    ["addExpense", () => addExpense(fixture.trip.id, { clientId: "6f1c1e1a-1111-4111-8111-111111111111", amount: "3", currency: "EUR", spentOn: "2027-05-02" })],
+    ["updateExpense", () => updateExpense("any-id", { amount: "3", currency: "EUR", spentOn: "2027-05-02" })],
+    ["deleteExpense", () => deleteExpense("any-id")],
   ];
 
   for (const [name, attempt] of attempts) {

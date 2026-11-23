@@ -5,6 +5,8 @@
 // Everything saved is deleted when you sign out, or when someone else signs
 // in on the same device.
 
+import { clearSpendQueue } from "@/lib/spend-queue";
+
 /** Must match public/sw.js (checked by offline.test.ts) */
 export const OFFLINE_CACHE_VERSION = "v1";
 export const PAGES_CACHE = `tripster-pages-${OFFLINE_CACHE_VERSION}`;
@@ -75,6 +77,8 @@ export function saveForOffline(user: string, pages: OfflinePage[]) {
 
 /** Forgets every saved page and photo on this device (used when signing out). */
 export async function clearOffline() {
+  // Spending waiting to be sent belongs to this account too
+  clearSpendQueue();
   if (!offlineSupported()) return;
   // Straight from the page too, in case the service worker isn't running
   await Promise.all([caches.delete(PAGES_CACHE), caches.delete(IMAGES_CACHE), caches.delete(DOCS_CACHE)]).catch(() => {});

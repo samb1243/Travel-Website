@@ -57,6 +57,7 @@ export async function removeMember(tripId: string, userId: string): Promise<Acti
   await requireTripOwner(id.parse(tripId));
   const { count } = await db.tripMember.deleteMany({ where: { tripId, userId: id.parse(userId) } });
   if (!count) return { ok: false, message: "They're not on this trip any more." };
+  await forgetPacking(tripId, userId);
   revalidatePath(`/trips/${tripId}`, "layout");
   return { ok: true };
 }
@@ -66,6 +67,7 @@ export async function leaveTrip(tripId: string): Promise<ActionResult> {
   const user = await requireUser();
   const { count } = await db.tripMember.deleteMany({ where: { tripId: id.parse(tripId), userId: user.id } });
   if (!count) return { ok: false, message: "You're not a member of this trip." };
+  await forgetPacking(tripId, user.id);
   revalidatePath("/dashboard");
   redirect("/dashboard?left=1");
 }
@@ -101,4 +103,12 @@ export async function acceptInvite(inviteToken: string): Promise<ActionResult> {
   }
   revalidatePath("/dashboard");
   redirect(`/trips/${trip.id}?joined=1`);
+}
+
+/** Someone who's no longer on a trip: their own packing list goes, and they're not bringing anything. */
+async function forgetPacking(tripId: string, userId: string) {
+  await db.$transaction([
+    db.packingItem.deleteMany({ where: { tripId, ownerId: userId } }),
+    db.packingItem.updateMany({ where: { tripId, bringerId: userId }, data: { bringerId: null } }),
+  ]);
 }

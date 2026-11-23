@@ -4,7 +4,7 @@
 // Day numbers are offsets from the trip's start date (day 0 = startDate).
 // Items go under the stop you are *at* (or leaving, for onward transport).
 
-import type { ItemCategory, ItemStatus, PaymentStatus, LinkKind, TripType, Visibility } from "../src/generated/prisma/enums";
+import type { ItemCategory, ItemStatus, PackingCategory, PaymentStatus, LinkKind, SpendCategory, TripType, Visibility } from "../src/generated/prisma/enums";
 
 export type SeedLink = { kind: LinkKind; url: string; label?: string };
 
@@ -66,6 +66,10 @@ export type SeedTrip = {
   members?: string[];
   /** Money already paid back between them */
   settlements?: { from: string; to: string; amount: number }[];
+  /** The group's shared packing list: who's bringing what */
+  sharedPacking?: { name: string; category: PackingCategory; quantity?: number; bringer?: string }[];
+  /** Spent on the trip so far: who paid (email), split between everyone */
+  spending?: { on: string; amount: number; currency?: string; category: SpendCategory; note: string; paidBy: string }[];
 };
 
 export type SeedUser = { name: string; email: string; homeCurrency: string };
@@ -639,6 +643,17 @@ const europeRail: SeedTrip = {
   // Planned together with Sophie, splitting the costs (Budget → Who paid)
   members: ["sophie@example.com"],
   settlements: [{ from: "sophie@example.com", to: "lukas@example.com", amount: 100 }],
+  sharedPacking: [
+    { name: "First aid kit", category: "HEALTH", bringer: "sophie@example.com" },
+    { name: "Card games for the train", category: "OTHER", bringer: "lukas@example.com" },
+    { name: "Picnic blanket for the Danube", category: "GEAR" },
+  ],
+  spending: [
+    { on: "2027-05-14", amount: 4.8, category: "FOOD", note: "Coffee and stroopwafels", paidBy: "lukas@example.com" },
+    { on: "2027-05-14", amount: 9, category: "TRANSPORT", note: "Tram day tickets", paidBy: "sophie@example.com" },
+    { on: "2027-05-15", amount: 36, category: "ACTIVITIES", note: "Canal boat tour", paidBy: "lukas@example.com" },
+    { on: "2027-05-17", amount: 18.4, category: "FOOD", note: "Currywurst and beers", paidBy: "sophie@example.com" },
+  ],
   items: [
     {
       category: "TRANSPORT",

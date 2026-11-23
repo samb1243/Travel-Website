@@ -98,6 +98,13 @@ model User {
   savedTrips  SavedTrip[]
   memberships TripMember[]
   remindersSent ReminderLog[]
+  /// "Save as my list" on a packing list: [{ name, category, quantity }],
+  /// checked with Zod on the way in and out (src/lib/validation/packing.ts)
+  packingList   Json?
+  packingOwned  PackingItem[] @relation("PackingOwned")
+  packingBrings PackingItem[] @relation("PackingBrings")
+  expensesPaid  Expense[]     @relation("ExpensesPaid")
+  expensesAdded Expense[]     @relation("ExpensesAdded")
   invites     TripInvite[]
   itemsAdded  Item[]       @relation("ItemsAdded")
   itemsPaid   Item[]       @relation("ItemsPaid")
@@ -200,6 +207,8 @@ model Trip {
   savedBy SavedTrip[]
   members TripMember[]
   settlements Settlement[]
+  packing     PackingItem[]
+  expenses    Expense[]
   invites TripInvite[]
   calendarFeeds CalendarFeed[]
 
@@ -467,4 +476,72 @@ model ReminderLog {
 
   @@unique([userId, key])
   @@index([sentAt])
+}
+
+enum PackingCategory {
+  DOCUMENTS
+  CLOTHES
+  TOILETRIES
+  HEALTH
+  ELECTRONICS
+  GEAR
+  OTHER
+}
+
+/// A packing list line. Each planner has their own list on a trip (ownerId
+/// set, seen only by them); things the group shares (a tent, a first aid kit)
+/// have no owner and are seen by every planner, with who's bringing them.
+/// Never on shared pages, never copied.
+model PackingItem {
+  id        String          @id @default(cuid())
+  tripId    String
+  trip      Trip            @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  /// Whose own list it's on; null = shared with the group
+  ownerId   String?
+  owner     User?           @relation("PackingOwned", fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Shared things: who's bringing it (null = not decided yet)
+  bringerId String?
+  bringer   User?           @relation("PackingBrings", fields: [bringerId], references: [id], onDelete: SetNull)
+  name      String
+  category  PackingCategory @default(OTHER)
+  quantity  Int             @default(1)
+  packed    Boolean         @default(false)
+  createdAt DateTime        @default(now())
+
+  @@index([tripId, ownerId])
+}
+
+enum SpendCategory {
+  FOOD
+  TRANSPORT
+  ACTIVITIES
+  SHOPPING
+  STAY
+  OTHER
+}
+
+/// Money spent while travelling (coffee, taxis, tickets), apart from the
+/// planned bookings. The trip's planners all see them; on trips planned
+/// together they count towards "Who paid". Never on shared pages, never copied.
+model Expense {
+  id          String        @id @default(cuid())
+  tripId      String
+  trip        Trip          @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  /// Made in the browser, so an entry sent again after being offline isn't added twice
+  clientId    String
+  amount      Decimal       @db.Decimal(14, 2)
+  currency    String        @db.Char(3)
+  category    SpendCategory @default(OTHER)
+  note        String?
+  spentOn     DateTime      @db.Date
+  /// Who paid (null = not said, e.g. they left the trip); splitWith: user ids, empty = everyone
+  paidById    String?
+  paidBy      User?         @relation("ExpensesPaid", fields: [paidById], references: [id], onDelete: SetNull)
+  splitWith   String[]      @default([])
+  createdById String?
+  createdBy   User?         @relation("ExpensesAdded", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+
+  @@unique([tripId, clientId])
+  @@index([tripId, spentOn])
 }

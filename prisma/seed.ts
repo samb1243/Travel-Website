@@ -158,6 +158,26 @@ async function main() {
         data: { tripId: trip.id, fromId: users.get(p.from)!, toId: users.get(p.to)!, amount: p.amount, currency: t.currency, createdById: ownerId },
       });
     }
+    for (const [n, x] of (t.spending ?? []).entries()) {
+      await db.expense.create({
+        data: {
+          tripId: trip.id,
+          clientId: `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+          amount: x.amount,
+          currency: x.currency ?? t.currency,
+          category: x.category,
+          note: x.note,
+          spentOn: new Date(`${x.on}T00:00:00Z`),
+          paidById: users.get(x.paidBy)!,
+          createdById: users.get(x.paidBy)!,
+        },
+      });
+    }
+    for (const p of t.sharedPacking ?? []) {
+      await db.packingItem.create({
+        data: { tripId: trip.id, name: p.name, category: p.category, quantity: p.quantity ?? 1, bringerId: p.bringer ? users.get(p.bringer)! : null },
+      });
+    }
 
     const summary = await refreshTripSummary(db, trip.id, rates);
     console.log(
