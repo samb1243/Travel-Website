@@ -10,6 +10,7 @@ import { formatDate } from "@/lib/format";
 import { INVITE_DAYS, MAX_TRIP_PEOPLE } from "@/lib/limits";
 import { createInviteLink, leaveTrip, removeMember, turnOffInviteLink } from "@/server/actions/people";
 import type { TripPeople } from "@/server/people";
+import { useIds } from "@/lib/use-ids";
 
 /**
  * Who's planning this trip. The owner can invite people with a link and remove
@@ -26,6 +27,7 @@ export function PeopleDialog({
   viewerId: string;
   isOwner: boolean;
 } & TripPeople) {
+  const ids = useIds();
   const [pending, startTransition] = useTransition();
   const [copied, setCopied] = useState(false);
   const inviteUrl = (token: string) => `${window.location.origin}/invite/${token}`;
@@ -107,9 +109,9 @@ export function PeopleDialog({
         </ul>
 
         {isOwner ? (
-          <section className="space-y-3" aria-labelledby="invite-heading">
+          <section className="space-y-3" aria-labelledby={ids("invite-heading")}>
             <div>
-              <h3 id="invite-heading" className="font-bold">
+              <h3 id={ids("invite-heading")} className="font-bold">
                 Invite people
               </h3>
               <p className="text-sm text-muted-foreground">

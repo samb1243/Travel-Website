@@ -173,6 +173,14 @@ async function main() {
         },
       });
     }
+    for (const [n, c] of (t.comments ?? []).entries()) {
+      const item = await db.item.findFirstOrThrow({ where: { tripId: trip.id, title: c.item }, select: { id: true } });
+      const at = new Date(Date.now() - (t.comments!.length - n) * 60 * 60 * 1000); // an hour apart, oldest first
+      await db.itemComment.create({ data: { itemId: item.id, tripId: trip.id, authorId: users.get(c.by)!, body: c.text, createdAt: at } });
+      await db.activityEvent.create({
+        data: { tripId: trip.id, actorId: users.get(c.by)!, kind: "COMMENTED", subjectId: item.id, subject: c.item, detail: { text: c.text.slice(0, 80) }, createdAt: at },
+      });
+    }
     for (const p of t.sharedPacking ?? []) {
       await db.packingItem.create({
         data: { tripId: trip.id, name: p.name, category: p.category, quantity: p.quantity ?? 1, bringerId: p.bringer ? users.get(p.bringer)! : null },

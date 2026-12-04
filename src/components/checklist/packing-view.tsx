@@ -41,6 +41,7 @@ import {
   updatePackingItem,
 } from "@/server/actions/packing";
 import type { PackingData, PackingEntry } from "@/server/packing";
+import { useIds } from "@/lib/use-ids";
 
 type Person = { id: string; name: string };
 type Change =
@@ -70,6 +71,7 @@ export function PackingView({
   /** e.g. "a 6-night hiking trip", for the "suggested" button */
   suggestionFor: string;
 }) {
+  const ids = useIds();
   const together = people.length > 1;
   const [shown, change] = useOptimistic(data, (current, c: Change) => {
     const map = (fn: (e: PackingEntry, shared: boolean) => PackingEntry | null) => ({
@@ -127,10 +129,10 @@ export function PackingView({
   return (
     <div className="space-y-6">
       {noOwnList ? (
-        <section className="space-y-4 rounded-2xl border bg-card p-5 text-center" aria-labelledby="packing-start">
+        <section className="space-y-4 rounded-2xl border bg-card p-5 text-center" aria-labelledby={ids("packing-start")}>
           <LuggageIcon className="mx-auto size-8 text-muted-foreground" aria-hidden />
           <div className="space-y-1">
-            <h2 id="packing-start" className="font-heading text-lg font-extrabold">
+            <h2 id={ids("packing-start")} className="font-heading text-lg font-extrabold">
               Start your packing list
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -355,6 +357,7 @@ function AddForm({
   together: boolean;
   onAdd: (entry: PackingEntry, shared: boolean) => void;
 }) {
+  const ids = useIds();
   const [name, setName] = useState("");
   const [shared, setShared] = useState(false);
   const [, startTransition] = useTransition();
@@ -397,12 +400,12 @@ function AddForm({
   return (
     <form onSubmit={submit} className="space-y-2" aria-label="Add to packing list">
       <div className="flex gap-2">
-        <Label htmlFor="packing-new" className="sr-only">
+        <Label htmlFor={ids("packing-new")} className="sr-only">
           Add something to pack
         </Label>
         <Input
           ref={input}
-          id="packing-new"
+          id={ids("packing-new")}
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={80}
@@ -467,6 +470,7 @@ function EditForm({
   onDone: () => void;
   onDelete: (entry: PackingEntry) => void;
 }) {
+  const ids = useIds();
   const [category, setCategory] = useState<PackingCategory>(entry.category);
   const [bringer, setBringer] = useState(entry.bringerId ?? NOBODY);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -497,9 +501,9 @@ function EditForm({
       <div className="grid grid-cols-[7rem_1fr] gap-3">
         <Field id="packing-quantity" name="quantity" type="number" inputMode="numeric" min={1} max={99} label="How many" defaultValue={String(entry.quantity)} error={errors.quantity} />
         <div className="space-y-2">
-          <Label htmlFor="packing-category">Kind</Label>
+          <Label htmlFor={ids("packing-category")}>Kind</Label>
           <Select value={category} onValueChange={(v) => setCategory(v as PackingCategory)}>
-            <SelectTrigger id="packing-category" className="w-full text-base data-[size=default]:h-12 md:text-sm">
+            <SelectTrigger id={ids("packing-category")} className="w-full text-base data-[size=default]:h-12 md:text-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -514,9 +518,9 @@ function EditForm({
       </div>
       {shared ? (
         <div className="space-y-2">
-          <Label htmlFor="packing-bringer">Who&apos;s bringing it</Label>
+          <Label htmlFor={ids("packing-bringer")}>Who&apos;s bringing it</Label>
           <Select value={bringer} onValueChange={setBringer}>
-            <SelectTrigger id="packing-bringer" className="w-full text-base data-[size=default]:h-12 md:text-sm">
+            <SelectTrigger id={ids("packing-bringer")} className="w-full text-base data-[size=default]:h-12 md:text-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

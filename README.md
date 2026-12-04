@@ -192,6 +192,25 @@ Each booking can hold its boarding passes, e-tickets, visas and confirmations.
 - **Offline:** documents on saved trips are saved with them, and open with no signal. Logging
   out deletes them from the device along with everything else.
 
+### Weather
+
+Each upcoming stop on the Overview, and each day in the Itinerary, shows the weather where
+you'll be:
+
+- **In the next 16 days:** the forecast ("⛅ 6°–9°C partly cloudy · forecast, 2 rainy days";
+  per day: "Drizzle, 9° / 5°C · 40% chance of rain").
+- **Further ahead:** what it's usually like then, from the last three years on the same dates
+  ("Usually 9°–17°C, rain on about 3 in 10 days").
+- Stops need a place (from place search) and dates. Past stops, and stops beyond the first 12
+  upcoming ones, are left out.
+- Data from [Open-Meteo](https://open-meteo.com) (free, no account; the credit is shown under
+  the route). Only the stop's location, rounded to about 10 km, and dates are sent, never
+  anything about you or the trip. Answers are cached in the database: forecasts for 3 hours,
+  typical weather for 30 days; the daily job clears old ones.
+- The page never waits for it: the trip shows at once and the weather streams in. If
+  Open-Meteo is slow or down, there's just no weather line (or the last copy, if there is one).
+- `WEATHER=off` switches it off (the browser tests do, so they don't call Open-Meteo).
+
 ### Ideas from other travellers
 
 Under each stop, **Ideas from other travellers** lists what other people stayed at, ate or did
@@ -427,6 +446,26 @@ open with no signal (read-only).
 - Confirmation numbers and private notes are visible to the group, but still never shown on
   public/unlisted pages or copied.
 
+### Activity and comments
+
+On a trip with more than one person:
+
+- **Activity** (button in the trip header) lists who changed what, newest first, by day:
+  "Sophie marked **Ferry to Cacilhas** as booked", "Lukas added the stop **Prague**",
+  "Ben commented on **Eurostar**: “Seats together?”". It covers stops, bookings (added,
+  changed, removed, status, payment, documents), the trip's details and who can see it,
+  people joining, leaving or being removed, spending, settling up, the shared packing list
+  and comments. The button shows how many changes by others are new since you last looked.
+- Repeated edits of the same thing by the same person within 10 minutes count as one.
+  Personal packing lists are never logged. Events older than a year are cleared by the daily
+  job; the panel shows the latest 100.
+- **Comments:** open a booking and scroll past the form to talk it over (Ctrl+Enter posts).
+  Booking cards show "2 comments". Anyone planning the trip can comment; you can remove your
+  own, and the owner can remove any. Up to 1,000 characters, 200 per booking.
+- Activity and comments are the group's own: never on public or unlisted pages, never copied.
+  They name who did what, but never include confirmation numbers or private notes.
+- In the demo data, Lukas and Sophie have talked about Eurostar seats.
+
 ### Splitting costs
 
 On a trip with more than one person, each booking's form has **Splitting the cost**:
@@ -474,7 +513,7 @@ private trips") are enforced, and where.
 
 **Permissions: users can only edit their own trips**
 - Every server action is a public HTTP endpoint, so each one checks the caller itself before
-  touching data, whatever the UI sends (`src/server/actions/*`). There are 43, and nothing else
+  touching data, whatever the UI sends (`src/server/actions/*`). There are 47, and nothing else
   is exported from those files (anything exported from a `"use server"` file becomes callable).
 - Access checks live in one place, `src/server/permissions.ts`: `requireTripEditor`,
   `requireStopEditor` and `requireItemEditor` allow the owner and members; `requireTripOwner`
@@ -574,6 +613,10 @@ production build:
   bringing the group's shared things.
 - **Spending:** add an entry (with a decimal comma), then one with the connection off: it waits
   on the device and is sent when the connection comes back.
+- **Activity and comments:** Sophie sees Lukas's comment as new in Activity, then replies on the
+  booking.
+- **Unique ids:** moving from "New trip" through a trip's tabs to Profile never leaves two
+  elements with the same id, and the booking form's labels point at its own fields.
 - **Offline:** after visiting My trips, an upcoming trip opens with the connection off.
 
 ```powershell
@@ -612,6 +655,10 @@ page, in light and dark mode at phone size (all clean), plus keyboard checks:
   the screen; status chips and filters say whether they're pressed.
 - Headings go in order (one `h1` per page); text meets 4.5:1 contrast, icons and controls 3:1.
   Custom colours pick black or white text for whichever reads better.
+- **Unique ids:** Next.js keeps pages you've left in the document, hidden, so a fixed id such
+  as `title` could exist twice and a label would point at the hidden field. Form fields and
+  everything that links by id get a per-instance id (`useIds` in `src/lib/use-ids.ts`), and
+  a browser test checks no id is ever repeated while moving around the app.
 
 Automated checks catch only part of the problems; a pass with a real screen reader (NVDA on
 Windows, VoiceOver on iPhone) is still worth doing before launch.

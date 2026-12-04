@@ -7,9 +7,11 @@ import { CalendarPlusIcon, CheckIcon, CopyIcon, DownloadIcon, PrinterIcon, Refre
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { getCalendarLink, resetCalendarLink, turnOffCalendarLink } from "@/server/actions/calendar";
+import { useIds } from "@/lib/use-ids";
 
 /** Calendar (download or private live link) and printing, for anyone who can edit the trip. */
 export function ExportDialog({ tripId, feedToken }: { tripId: string; feedToken: string | null }) {
+  const ids = useIds();
   const [token, setToken] = useState(feedToken);
   const [copied, setCopied] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -53,9 +55,9 @@ export function ExportDialog({ tripId, feedToken }: { tripId: string; feedToken:
           <DialogDescription>Take the trip with you: in your calendar, or on paper.</DialogDescription>
         </DialogHeader>
 
-        <section className="space-y-3" aria-labelledby="calendar-heading">
+        <section className="space-y-3" aria-labelledby={ids("calendar-heading")}>
           <div>
-            <h3 id="calendar-heading" className="flex items-center gap-2 font-bold">
+            <h3 id={ids("calendar-heading")} className="flex items-center gap-2 font-bold">
               <CalendarPlusIcon className="size-4" aria-hidden /> Keep it in your calendar
             </h3>
             <p className="text-sm text-muted-foreground">
@@ -134,8 +136,8 @@ export function ExportDialog({ tripId, feedToken }: { tripId: string; feedToken:
           </Button>
         </section>
 
-        <section className="space-y-2 border-t pt-4" aria-labelledby="print-heading">
-          <h3 id="print-heading" className="flex items-center gap-2 font-bold">
+        <section className="space-y-2 border-t pt-4" aria-labelledby={ids("print-heading")}>
+          <h3 id={ids("print-heading")} className="flex items-center gap-2 font-bold">
             <PrinterIcon className="size-4" aria-hidden /> Print or save as PDF
           </h3>
           <p className="text-sm text-muted-foreground">

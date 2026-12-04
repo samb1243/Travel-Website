@@ -4,6 +4,8 @@ import { CalendarIcon, PencilIcon } from "lucide-react";
 import { TripCover } from "@/components/trip/trip-cover";
 import { ExportDialog } from "@/components/trip/export-dialog";
 import { PeopleDialog } from "@/components/trip/people-dialog";
+import { ActivityPanel } from "@/components/trip/activity-panel";
+import { unseenActivityCount } from "@/server/activity";
 import { ShareDialog } from "@/components/trip/share-dialog";
 import { TripTabs } from "@/components/trip/trip-tabs";
 import { ProvideTripPeople } from "@/components/trip/trip-people-store";
@@ -28,7 +30,11 @@ export default function TripLayout({ children, params }: LayoutProps<"/trips/[id
 
 async function TripHeader({ params }: { params: Promise<{ id: string }> }) {
   const { trip, user } = await loadEditorTrip(params);
-  const [people, feedToken] = await Promise.all([getTripPeople(trip.id, user.id), getActiveFeedToken(trip.id, user.id)]);
+  const [people, feedToken, unseen] = await Promise.all([
+    getTripPeople(trip.id, user.id),
+    getActiveFeedToken(trip.id, user.id),
+    unseenActivityCount(trip.id, user.id),
+  ]);
   const typeMeta = TRIP_TYPE_META[primaryTripType(trip.types)];
   const vis = VISIBILITY_META[trip.visibility];
   const VisIcon = vis.icon;
@@ -73,6 +79,8 @@ async function TripHeader({ params }: { params: Promise<{ id: string }> }) {
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
           <PeopleDialog tripId={trip.id} viewerId={user.id} isOwner={trip.isOwner} {...people} />
+          {/* Who changed what: only worth it with more than one person planning */}
+          {people.people.length > 1 ? <ActivityPanel tripId={trip.id} viewerId={user.id} unseen={unseen} /> : null}
           {/* Only the owner decides who can see the trip */}
           {trip.isOwner ? <ShareDialog tripId={trip.id} slug={trip.slug} visibility={trip.visibility} /> : null}
           <ExportDialog tripId={trip.id} feedToken={feedToken} />

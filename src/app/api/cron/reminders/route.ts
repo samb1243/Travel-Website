@@ -1,5 +1,7 @@
 import { connection } from "next/server";
 import { runReminders } from "@/server/reminders";
+import { cleanWeatherCache } from "@/server/weather";
+import { cleanActivity } from "@/server/activity";
 
 /**
  * GET /api/cron/reminders: the daily reminder run. Vercel Cron calls it once a
@@ -16,5 +18,7 @@ export async function GET(request: Request) {
     return new Response("CRON_SECRET is not set", { status: 503 });
   }
   const result = await runReminders();
+  await cleanWeatherCache().catch(() => {}); // housekeeping, never fails the run
+  await cleanActivity().catch(() => {});
   return Response.json(result);
 }

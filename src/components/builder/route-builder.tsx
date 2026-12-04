@@ -62,6 +62,8 @@ import { EmailImport } from "@/components/builder/email-import";
 import { StopIdeas } from "@/components/builder/stop-ideas";
 import { ItemSheet, type ItemSheetState } from "./item-sheet";
 import { StopSheet, type StopSheetState } from "./stop-sheet";
+import { useIds } from "@/lib/use-ids";
+import { StopWeatherLine, WeatherCredit, type WeatherPromise } from "@/components/weather/weather-line";
 
 export function RouteBuilder({
   tripId,
@@ -69,13 +71,17 @@ export function RouteBuilder({
   tripStart,
   stops,
   tripItems,
+  weather = null,
 }: {
   tripId: string;
   currency: string;
   tripStart: string | null;
   stops: BuilderStop[];
   tripItems: BuilderItem[];
+  /** Weather for upcoming stops, streamed in when ready */
+  weather?: WeatherPromise | null;
 }) {
+  const ids = useIds();
   // Local order so drag-and-drop feels instant; reset whenever the server's list changes.
   const serverOrder = stops.map((s) => s.id).join(",");
   const [order, setOrder] = useState(() => stops.map((s) => s.id));
@@ -133,9 +139,9 @@ export function RouteBuilder({
 
   return (
     <div className="space-y-8">
-      <section className="space-y-4" aria-labelledby="route-heading">
+      <section className="space-y-4" aria-labelledby={ids("route-heading")}>
         <div className="flex items-center justify-between gap-3">
-          <h2 id="route-heading" className="font-heading text-xl font-extrabold">
+          <h2 id={ids("route-heading")} className="font-heading text-xl font-extrabold">
             Route
           </h2>
           <div className="flex items-center gap-3">
@@ -184,6 +190,7 @@ export function RouteBuilder({
                     groups={groups}
                     tripId={tripId}
                     stopOptions={stopOptions}
+                    weather={weather}
                   />
                 ))}
               </ol>
@@ -203,11 +210,12 @@ export function RouteBuilder({
             <span className="font-bold text-muted-foreground group-hover/add:text-foreground">Add next stop</span>
           </button>
         ) : null}
+        <WeatherCredit weather={weather} />
       </section>
 
-      <section className="space-y-3" aria-labelledby="whole-trip-heading">
+      <section className="space-y-3" aria-labelledby={ids("whole-trip-heading")}>
         <div>
-          <h2 id="whole-trip-heading" className="flex items-center gap-2 font-heading text-xl font-extrabold">
+          <h2 id={ids("whole-trip-heading")} className="flex items-center gap-2 font-heading text-xl font-extrabold">
             <GlobeIcon className="size-5 text-muted-foreground" aria-hidden /> Whole trip
           </h2>
           <p className="text-sm text-muted-foreground">Things not tied to one stop: insurance, visas, passes, gear.</p>
@@ -245,7 +253,9 @@ function SortableStop({
   groups,
   tripId,
   stopOptions,
+  weather,
 }: {
+  weather: WeatherPromise | null;
   stop: BuilderStop;
   index: number;
   total: number;
@@ -343,6 +353,7 @@ function SortableStop({
           </DropdownMenu>
         </div>
 
+        <StopWeatherLine weather={weather} stopId={stop.id} />
         {stop.notes ? <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">{stop.notes}</p> : null}
 
         <div className="mt-3 space-y-2">

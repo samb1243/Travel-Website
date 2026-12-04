@@ -5,17 +5,22 @@ import { EyeIcon, EyeOffIcon, LoaderCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useIds } from "@/lib/use-ids";
 import { cn } from "@/lib/utils";
 
-/** Label + input + inline error, sized for thumbs. */
+/**
+ * Label + input + inline error, sized for thumbs. `id` names the field; the
+ * element's real id is made unique (see useIds), so labels always find it.
+ */
 export function Field({
   label,
   error,
   hint,
-  id,
+  id: name,
   className,
   ...input
 }: ComponentProps<typeof Input> & { label: string; error?: string; hint?: string; id: string }) {
+  const id = useIds()(name);
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
     <div className="space-y-2">

@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { copyTrip, setSaved } from "@/server/actions/sharing";
+import { useIds } from "@/lib/use-ids";
 
 /** Copy / Save / Share buttons on a shared trip page. */
 export function SharedTripActions({
@@ -129,6 +130,7 @@ function CopyDialog({
   startDate: string | null;
   isOwner: boolean;
 }) {
+  const ids = useIds();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -161,8 +163,8 @@ function CopyDialog({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
-            <Label htmlFor="copy-start">When do you want to go? (optional)</Label>
-            <Input id="copy-start" name="startDate" type="date" className="h-12 text-base md:text-sm" />
+            <Label htmlFor={ids("copy-start")}>When do you want to go? (optional)</Label>
+            <Input id={ids("copy-start")} name="startDate" type="date" className="h-12 text-base md:text-sm" />
             <p className="text-sm text-muted-foreground">
               {startDate
                 ? "Every date moves to match. Leave it empty to keep the original dates."

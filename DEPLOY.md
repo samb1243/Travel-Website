@@ -15,6 +15,7 @@ use; a business needs the Pro plan).
 | A domain | e.g. `tripster.example.com` (you can start on `*.vercel.app`) | Optional at first |
 | Google Cloud | "Continue with Google" | Optional |
 | [Anthropic](https://console.anthropic.com) | Reading booking emails with Claude | Optional |
+| [Open-Meteo](https://open-meteo.com) | Weather for stops (no account; free for non-commercial use, a paid plan otherwise) | Works out of the box |
 
 Keep the values you collect in a password manager, not in a file in the repo.
 

@@ -16,12 +16,14 @@ import { ImagePicker } from "@/components/image-picker";
 import { CURRENCIES } from "@/lib/currencies";
 import { setProfilePhoto, updateProfile, type ProfileState } from "@/server/actions/profile";
 import { useRouter } from "next/navigation";
+import { useIds } from "@/lib/use-ids";
 
 export function ProfileForm({
   user,
 }: {
   user: { name: string; email: string; image: string | null; homeCurrency: string };
 }) {
+  const ids = useIds();
   const router = useRouter();
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfile, { ok: false });
   const [name, setName] = useState(user.name);
@@ -90,9 +92,9 @@ export function ProfileForm({
         next to trips you share.
       </p>
       <div className="space-y-2">
-        <Label htmlFor="homeCurrency">Home currency</Label>
+        <Label htmlFor={ids("homeCurrency")}>Home currency</Label>
         <Select name="homeCurrency" value={currency} onValueChange={setCurrency}>
-          <SelectTrigger id="homeCurrency" className="w-full text-base data-[size=default]:h-12 md:text-sm">
+          <SelectTrigger id={ids("homeCurrency")} className="w-full text-base data-[size=default]:h-12 md:text-sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

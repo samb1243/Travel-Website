@@ -68,6 +68,8 @@ export type SeedTrip = {
   settlements?: { from: string; to: string; amount: number }[];
   /** The group's shared packing list: who's bringing what */
   sharedPacking?: { name: string; category: PackingCategory; quantity?: number; bringer?: string }[];
+  /** Comments on bookings (by booking title), oldest first */
+  comments?: { item: string; by: string; text: string }[];
   /** Spent on the trip so far: who paid (email), split between everyone */
   spending?: { on: string; amount: number; currency?: string; category: SpendCategory; note: string; paidBy: string }[];
 };
@@ -647,6 +649,10 @@ const europeRail: SeedTrip = {
     { name: "First aid kit", category: "HEALTH", bringer: "sophie@example.com" },
     { name: "Card games for the train", category: "OTHER", bringer: "lukas@example.com" },
     { name: "Picnic blanket for the Danube", category: "GEAR" },
+  ],
+  comments: [
+    { item: "Eurostar London → Amsterdam", by: "sophie@example.com", text: "Can we get seats together on the way out? Coach 9 had pairs last time." },
+    { item: "Eurostar London → Amsterdam", by: "lukas@example.com", text: "Done: seats 61 and 62 in coach 9." },
   ],
   spending: [
     { on: "2027-05-14", amount: 4.8, category: "FOOD", note: "Coffee and stroopwafels", paidBy: "lukas@example.com" },

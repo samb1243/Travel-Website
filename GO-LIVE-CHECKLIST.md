@@ -24,7 +24,8 @@ Keep every key and password in a password manager, never in a file in the repo.
 - [ ] **Google sign-in** (optional), step 7: redirect URI
       `https://your-site/api/auth/callback/google`; set both Google settings.
 - [ ] **Claude email reading** (optional): set `ANTHROPIC_API_KEY`.
-- [ ] Check each service's free-tier limits and terms (Vercel's free plan is non-commercial).
+- [ ] Check each service's free-tier limits and terms (Vercel's and Open-Meteo's free plans are
+      non-commercial).
 
 ## Check the live site (step 8)
 

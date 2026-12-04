@@ -11,6 +11,7 @@ import { flagEmoji, plural } from "@/lib/format";
 import { formatMoney } from "@/lib/money";
 import { loadEditorTrip } from "@/server/trip-page";
 import { getTripBuilderData } from "@/server/trips";
+import { getTripWeather } from "@/server/weather";
 
 export const metadata: Metadata = { title: "Trip overview" };
 
@@ -57,6 +58,8 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
           tripStart={trip.startDate ? toDateOnly(trip.startDate) : null}
           stops={builder.stops}
           tripItems={builder.tripItems}
+          // Not awaited: the page shows at once and the weather streams in
+          weather={getTripWeather(builder.stops, toDateOnly(new Date()))}
         />
       </div>
 

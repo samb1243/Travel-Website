@@ -12,6 +12,7 @@ import { deleteSettlement, recordSettlement } from "@/server/actions/split";
 import type { SettlementRow } from "@/server/split";
 import type { ExpenseRow } from "@/server/spending";
 import type { BuilderItem } from "@/server/trips";
+import { useIds } from "@/lib/use-ids";
 
 export type SplitCardData = { people: SplitPerson[]; settlements: SettlementRow[]; viewerId: string };
 
@@ -33,6 +34,7 @@ export function SplitCard({
   expenses?: Pick<ExpenseRow, "amountInTripCurrency" | "paidById" | "splitWith">[];
   split: SplitCardData;
 }) {
+  const ids = useIds();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);
   const money = (n: number) => formatMoney(n, currency);
@@ -69,11 +71,11 @@ export function SplitCard({
   const nobodyPaidYet = s.total === 0;
 
   return (
-    <section className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5 lg:col-span-2" aria-labelledby="who-paid">
+    <section className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5 lg:col-span-2" aria-labelledby={ids("who-paid")}>
       <div className="flex items-start gap-3">
         <HandCoinsIcon className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
         <div>
-          <h2 id="who-paid" className="font-heading text-lg font-extrabold">
+          <h2 id={ids("who-paid")} className="font-heading text-lg font-extrabold">
             Who paid
           </h2>
           <p className="text-sm text-muted-foreground">

@@ -12,6 +12,7 @@ import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { readBookingEmail, readBookingEmailWithClaude, type EmailImportResult, type FoundBooking } from "@/server/actions/email-import";
 import type { BuilderStop } from "@/server/trips";
+import { useIds } from "@/lib/use-ids";
 
 type Email = { subject: string; html: string; text: string };
 type Found = Extract<EmailImportResult, { ok: true }>;
@@ -30,6 +31,7 @@ export function EmailImport({
   currency: string;
   stops: Pick<BuilderStop, "id" | "name">[];
 }) {
+  const ids = useIds();
   const [open, setOpen] = useState(false);
   const [pasted, setPasted] = useState("");
   const [email, setEmail] = useState<Email | null>(null);
@@ -125,11 +127,11 @@ export function EmailImport({
           {!found ? (
             <>
               <div className="space-y-2">
-                <label htmlFor="email-text" className="text-sm font-medium">
+                <label htmlFor={ids("email-text")} className="text-sm font-medium">
                   Paste the email
                 </label>
                 <Textarea
-                  id="email-text"
+                  id={ids("email-text")}
                   rows={7}
                   value={pasted}
                   onChange={(e) => {

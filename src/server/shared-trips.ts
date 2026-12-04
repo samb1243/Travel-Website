@@ -121,6 +121,7 @@ function toSharedItem(i: SharedTripRow["items"][number], tripCurrency: string, r
     paidById: null, // nor who paid for what
     splitWith: [],
     documents: [], // tickets and documents are never shared
+    commentCount: 0, // nor the group's comments
   });
 }
 

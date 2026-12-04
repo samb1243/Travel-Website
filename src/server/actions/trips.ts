@@ -11,6 +11,7 @@ import { requireTripEditor, requireTripOwner } from "@/server/permissions";
 import { requireUser } from "@/server/session";
 import { checkNewTripAllowed } from "@/server/trip-limits";
 import { refreshTripSummary } from "@/server/trip-summary";
+import { logActivity } from "@/server/activity";
 
 export type TripFormState = { errors?: Record<string, string>; message?: string };
 
@@ -40,7 +41,7 @@ export async function updateTrip(
   _prev: TripFormState,
   formData: FormData,
 ): Promise<TripFormState> {
-  await requireTripEditor(tripId);
+  const user = await requireTripEditor(tripId);
   const parsed = tripSchema.safeParse(tripFormValues(formData));
   if (!parsed.success) return { errors: fieldErrors(parsed.error) };
 
@@ -58,6 +59,7 @@ export async function updateTrip(
     await tx.trip.update({ where: { id: tripId }, data: parsed.data });
   });
   await refreshTripSummary(db, tripId, (await getRates()).table);
+  await logActivity({ tripId, actorId: user.id, kind: "TRIP_CHANGED" });
 
   revalidatePath("/dashboard");
   revalidatePath(`/trips/${tripId}`, "layout");

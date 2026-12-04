@@ -57,6 +57,8 @@ export default defineConfig({
       GOOGLE_CLIENT_ID: "",
       GOOGLE_CLIENT_SECRET: "",
       CRON_SECRET: "",
+      // No calls to the weather service from tests
+      WEATHER: "off",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   },

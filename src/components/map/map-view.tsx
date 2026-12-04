@@ -10,6 +10,7 @@ import { parseDateOnly } from "@/lib/dates";
 import { formatDateRange, plural } from "@/lib/format";
 import { routeLengthKm, routePoints } from "@/lib/route-map";
 import { cn } from "@/lib/utils";
+import { useIds } from "@/lib/use-ids";
 
 export type MapStop = {
   id: string;
@@ -31,6 +32,7 @@ const mapsUrl = (lat: number, lng: number) =>
   `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
 
 export function MapView({ tripId, stops, readOnly = false }: { tripId: string; stops: MapStop[]; readOnly?: boolean }) {
+  const ids = useIds();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { points, unlocated } = routePoints(stops);
 
@@ -57,7 +59,7 @@ export function MapView({ tripId, stops, readOnly = false }: { tripId: string; s
   function select(id: string) {
     setSelectedId(id);
     // From the map, bring the matching row into view in the list.
-    document.getElementById(`map-stop-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    document.getElementById(ids(`map-stop-${id}`))?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   return (
@@ -83,8 +85,8 @@ export function MapView({ tripId, stops, readOnly = false }: { tripId: string; s
         ) : null}
       </div>
 
-      <section aria-labelledby="map-stops-heading" className="space-y-2">
-        <h2 id="map-stops-heading" className="sr-only">
+      <section aria-labelledby={ids("map-stops-heading")} className="space-y-2">
+        <h2 id={ids("map-stops-heading")} className="sr-only">
           Stops in route order
         </h2>
         <ol className="space-y-2">
@@ -99,7 +101,7 @@ export function MapView({ tripId, stops, readOnly = false }: { tripId: string; s
             return (
               <li
                 key={stop.id}
-                id={`map-stop-${stop.id}`}
+                id={ids(`map-stop-${stop.id}`)}
                 className={cn(
                   "flex items-center gap-2 rounded-2xl border bg-card p-1.5 pr-2 transition-colors",
                   selected && "border-primary ring-2 ring-primary/30",

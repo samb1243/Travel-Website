@@ -9,6 +9,7 @@ import { isPurchaseCategory, ITEM_STATUSES, PAYMENT_STATUSES, statusesFor, type 
 import { fieldErrors } from "@/lib/validation/common";
 import { itemSchema, type ItemFormInput } from "@/lib/validation/item";
 import { stopOrderSchema, stopSchema, type StopInput } from "@/lib/validation/stop";
+import { logActivity } from "@/server/activity";
 import { requireItemEditor, requireStopEditor, requireTripEditor } from "@/server/permissions";
 import { refreshTripSummary } from "@/server/trip-summary";
 import { tripPeopleIds } from "@/server/people";
@@ -32,7 +33,7 @@ async function afterChange(tripId: string) {
 // --- Stops -------------------------------------------------------------------
 
 export async function addStop(tripId: string, input: StopInput): Promise<ActionResult> {
-  await requireTripEditor(id.parse(tripId));
+  const user = await requireTripEditor(id.parse(tripId));
   const parsed = stopSchema.safeParse(input);
   if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
 
@@ -44,23 +45,26 @@ export async function addStop(tripId: string, input: StopInput): Promise<ActionR
     data: { ...parsed.data, tripId, position: (last._max.position ?? -1) + 1 },
     select: { id: true },
   });
+  await logActivity({ tripId, actorId: user.id, kind: "STOP_ADDED", subjectId: stop.id, subject: parsed.data.name });
   await afterChange(tripId);
   return { ok: true, id: stop.id };
 }
 
 export async function updateStop(stopId: string, input: StopInput): Promise<ActionResult> {
-  const { tripId } = await requireStopEditor(id.parse(stopId));
+  const { tripId, user } = await requireStopEditor(id.parse(stopId));
   const parsed = stopSchema.safeParse(input);
   if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
 
   await db.stop.update({ where: { id: stopId }, data: parsed.data });
+  await logActivity({ tripId, actorId: user.id, kind: "STOP_CHANGED", subjectId: stopId, subject: parsed.data.name });
   await afterChange(tripId);
   return { ok: true, id: stopId };
 }
 
 /** `keepItems`: move the stop's items to "Whole trip" instead of deleting them. */
 export async function deleteStop(stopId: string, keepItems: boolean): Promise<ActionResult> {
-  const { tripId } = await requireStopEditor(id.parse(stopId));
+  const { tripId, user } = await requireStopEditor(id.parse(stopId));
+  const { name } = await db.stop.findUniqueOrThrow({ where: { id: stopId }, select: { name: true } });
   await db.$transaction(async (tx) => {
     if (!keepItems) await tx.item.deleteMany({ where: { stopId } });
     await tx.stop.delete({ where: { id: stopId } }); // remaining items get stopId = null
@@ -68,12 +72,13 @@ export async function deleteStop(stopId: string, keepItems: boolean): Promise<Ac
     const rest = await tx.stop.findMany({ where: { tripId }, orderBy: { position: "asc" }, select: { id: true } });
     await Promise.all(rest.map((s, i) => tx.stop.update({ where: { id: s.id }, data: { position: i } })));
   });
+  await logActivity({ tripId, actorId: user.id, kind: "STOP_REMOVED", subjectId: stopId, subject: name });
   await afterChange(tripId);
   return { ok: true };
 }
 
 export async function reorderStops(tripId: string, orderedIds: string[]): Promise<ActionResult> {
-  await requireTripEditor(id.parse(tripId));
+  const user = await requireTripEditor(id.parse(tripId));
   const ids = stopOrderSchema.parse(orderedIds);
 
   const current = await db.stop.findMany({ where: { tripId }, select: { id: true } });
@@ -82,6 +87,7 @@ export async function reorderStops(tripId: string, orderedIds: string[]): Promis
   if (!same) return { ok: false, message: "The route changed in another tab. Reload and try again." };
 
   await db.$transaction(ids.map((stopId, position) => db.stop.update({ where: { id: stopId }, data: { position } })));
+  await logActivity({ tripId, actorId: user.id, kind: "ROUTE_REORDERED" });
   revalidatePath(`/trips/${tripId}`, "layout");
   return { ok: true };
 }
@@ -97,11 +103,14 @@ export async function saveItem(
   id.parse(tripId);
   // Who's adding it (new items only), for "Added by …" on trips planned together
   let creatorId: string | null = null;
+  let actorId: string;
   if (itemId) {
     const access = await requireItemEditor(id.parse(itemId));
     if (access.tripId !== tripId) return { ok: false, message: "That item belongs to another trip." };
+    actorId = access.user.id;
   } else {
     creatorId = (await requireTripEditor(tripId)).id;
+    actorId = creatorId;
     if ((await db.item.count({ where: { tripId } })) >= MAX_ITEMS_PER_TRIP) {
       return { ok: false, message: `A trip can have up to ${MAX_ITEMS_PER_TRIP} bookings and ideas.` };
     }
@@ -151,6 +160,7 @@ export async function saveItem(
     });
   });
 
+  await logActivity({ tripId, actorId, kind: itemId ? "ITEM_CHANGED" : "ITEM_ADDED", subjectId: saved.id, subject: data.title });
   await afterChange(tripId);
   return { ok: true, id: saved.id };
 }
@@ -160,13 +170,14 @@ const paymentSchema = z.enum(PAYMENT_STATUSES).nullable();
 
 /** One-tap status change from the checklist. Status doesn't affect costs, so no summary refresh. */
 export async function setItemStatus(itemId: string, status: ItemStatus): Promise<ActionResult> {
-  const { tripId } = await requireItemEditor(id.parse(itemId));
+  const { tripId, user } = await requireItemEditor(id.parse(itemId));
   const parsed = statusSchema.safeParse(status);
   if (!parsed.success) return { ok: false, message: "Unknown status." };
-  const { category } = await db.item.findUniqueOrThrow({ where: { id: itemId }, select: { category: true } });
+  const { category, title } = await db.item.findUniqueOrThrow({ where: { id: itemId }, select: { category: true, title: true } });
   if (!statusesFor(category).includes(parsed.data)) return { ok: false, message: "That status doesn't fit this kind of item." };
 
   await db.item.update({ where: { id: itemId }, data: { status: parsed.data } });
+  await logActivity({ tripId, actorId: user.id, kind: "ITEM_STATUS", subjectId: itemId, subject: title, detail: { status: parsed.data } });
   revalidatePath(`/trips/${tripId}`, "layout");
   revalidatePath("/dashboard");
   return { ok: true, id: itemId };
@@ -174,20 +185,22 @@ export async function setItemStatus(itemId: string, status: ItemStatus): Promise
 
 /** One-tap payment change from the checklist (bookings only; null clears it). */
 export async function setItemPayment(itemId: string, payment: PaymentStatus | null): Promise<ActionResult> {
-  const { tripId } = await requireItemEditor(id.parse(itemId));
+  const { tripId, user } = await requireItemEditor(id.parse(itemId));
   const parsed = paymentSchema.safeParse(payment);
   if (!parsed.success) return { ok: false, message: "Unknown payment status." };
-  const { category } = await db.item.findUniqueOrThrow({ where: { id: itemId }, select: { category: true } });
+  const { category, title } = await db.item.findUniqueOrThrow({ where: { id: itemId }, select: { category: true, title: true } });
   if (isPurchaseCategory(category)) return { ok: false, message: "Gear and other items don't have a payment status." };
 
   await db.item.update({ where: { id: itemId }, data: { payment: parsed.data } });
+  await logActivity({ tripId, actorId: user.id, kind: "ITEM_PAYMENT", subjectId: itemId, subject: title, detail: { payment: parsed.data } });
   revalidatePath(`/trips/${tripId}`, "layout");
   return { ok: true, id: itemId };
 }
 
 export async function deleteItem(itemId: string): Promise<ActionResult> {
-  const { tripId } = await requireItemEditor(id.parse(itemId));
-  await db.item.delete({ where: { id: itemId } });
+  const { tripId, user } = await requireItemEditor(id.parse(itemId));
+  const { title } = await db.item.delete({ where: { id: itemId }, select: { title: true } });
+  await logActivity({ tripId, actorId: user.id, kind: "ITEM_REMOVED", subjectId: itemId, subject: title });
   await afterChange(tripId);
   return { ok: true };
 }

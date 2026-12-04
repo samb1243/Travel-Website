@@ -4,9 +4,9 @@ import { ItemPrice } from "@/components/builder/item-price";
 import { CategoryTile } from "@/components/builder/category-tile";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowRightIcon, CheckIcon, CopyIcon, LockIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, CopyIcon, LockIcon, MessageSquareIcon } from "lucide-react";
 import { LINK_KIND_META, linkButtonLabel } from "@/lib/item-categories";
-import { formatItemWhen } from "@/lib/format";
+import { formatItemWhen, plural } from "@/lib/format";
 import { mapLinksFor } from "@/lib/map-links";
 import { ItemPhoto } from "@/components/builder/item-photo";
 import { DocumentChip } from "@/components/builder/documents-field";
@@ -63,6 +63,11 @@ export function ItemCard({
           {item.notes ? <span className="block text-sm text-pretty whitespace-pre-line">{item.notes}</span> : null}
           {showStatus ? <StatusBadges status={item.status} payment={item.payment} /> : null}
           <AddedBy who={item.addedBy} />
+          {item.commentCount ? (
+            <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <MessageSquareIcon className="size-3.5" aria-hidden /> {plural(item.commentCount, "comment")}
+            </span>
+          ) : null}
         </span>
       </Tappable>
 

@@ -26,10 +26,12 @@ import type { ItemCategory, ItemStatus, LinkKind } from "@/generated/prisma/enum
 import { ImagePicker } from "@/components/image-picker";
 import { DocumentsField } from "@/components/builder/documents-field";
 import { useTripPeople } from "@/components/trip/trip-people-store";
+import { ItemComments } from "@/components/builder/item-comments";
 import { deleteItem, saveItem } from "@/server/actions/builder";
 import type { BuilderItem, BuilderStop } from "@/server/trips";
 import type { BookingDraft } from "@/lib/booking-email";
 import { ResponsiveSheet } from "./responsive-sheet";
+import { useIds } from "@/lib/use-ids";
 
 export type ItemSheetState =
   | {
@@ -59,6 +61,9 @@ export function ItemSheet({
   /** Called after a successful save (before closing) */
   onSaved?: () => void;
 }) {
+  // Trips planned together: comments under an existing booking's form
+  const group = useTripPeople(tripId);
+  const together = Boolean(group && group.people.length > 1);
   return (
     <ResponsiveSheet
       open={state !== null}
@@ -76,6 +81,8 @@ export function ItemSheet({
           onSaved={onSaved}
         />
       ) : null}
+      {/* Outside the form, so posting a comment doesn't save the booking */}
+      {state?.mode === "edit" && together && group ? <ItemComments key={state.item.id} itemId={state.item.id} viewerId={group.viewerId} /> : null}
     </ResponsiveSheet>
   );
 }
@@ -106,6 +113,7 @@ function ItemForm({
   onDone: () => void;
   onSaved?: () => void;
 }) {
+  const ids = useIds();
   const item = state.mode === "edit" ? state.item : null;
   const draft = state.mode === "add" ? state.draft : undefined;
   const [category, setCategory] = useState<ItemCategory>(
@@ -330,11 +338,11 @@ function ItemForm({
             error={free ? undefined : errors.cost}
           />
           <div className="space-y-2">
-            <Label htmlFor="priceCurrency" className="sr-only">
+            <Label htmlFor={ids("priceCurrency")} className="sr-only">
               Currency
             </Label>
             <Select value={priceCurrency} onValueChange={setPriceCurrency} disabled={free}>
-              <SelectTrigger id="priceCurrency" aria-label="Currency" className="w-28 rounded-lg text-base font-semibold data-[size=default]:h-12 md:text-sm">
+              <SelectTrigger id={ids("priceCurrency")} aria-label="Currency" className="w-28 rounded-lg text-base font-semibold data-[size=default]:h-12 md:text-sm">
                 {/* Just the code here; the list shows the full names */}
                 <SelectValue>{priceCurrency}</SelectValue>
               </SelectTrigger>
@@ -479,8 +487,8 @@ function ItemForm({
       </fieldset>
 
       <div className="space-y-2">
-        <Label htmlFor="notes">Notes</Label>
-        <Textarea id="notes" name="notes" rows={3} defaultValue={item?.notes ?? draft?.notes ?? ""} placeholder="Tips, what to bring, how to get there…" className="text-base md:text-sm" />
+        <Label htmlFor={ids("notes")}>Notes</Label>
+        <Textarea id={ids("notes")} name="notes" rows={3} defaultValue={item?.notes ?? draft?.notes ?? ""} placeholder="Tips, what to bring, how to get there…" className="text-base md:text-sm" />
         {errors.notes ? <p className="text-sm text-destructive">{errors.notes}</p> : null}
       </div>
 
@@ -494,15 +502,15 @@ function ItemForm({
         </p>
         <Field id="confirmationCode" name="confirmationCode" label="Confirmation number" defaultValue={item?.confirmationCode ?? draft?.confirmationCode ?? ""} error={errors.confirmationCode} autoComplete="off" />
         <div className="space-y-2">
-          <Label htmlFor="privateNotes">Private notes</Label>
-          <Textarea id="privateNotes" name="privateNotes" rows={2} defaultValue={item?.privateNotes ?? ""} placeholder="Seat numbers, door codes…" className="text-base md:text-sm" />
+          <Label htmlFor={ids("privateNotes")}>Private notes</Label>
+          <Textarea id={ids("privateNotes")} name="privateNotes" rows={2} defaultValue={item?.privateNotes ?? ""} placeholder="Seat numbers, door codes…" className="text-base md:text-sm" />
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="stopId">Part of</Label>
+        <Label htmlFor={ids("stopId")}>Part of</Label>
         <Select value={stopId} onValueChange={setStopId}>
-          <SelectTrigger id="stopId" className="w-full rounded-lg text-base data-[size=default]:h-12 md:text-sm">
+          <SelectTrigger id={ids("stopId")} className="w-full rounded-lg text-base data-[size=default]:h-12 md:text-sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -587,6 +595,7 @@ function WhoPaid({
   onSplitWith: (ids: string[]) => void;
   error?: string;
 }) {
+  const ids = useIds();
   const nameOf = (p: { id: string; name: string }) => (p.id === viewerId ? "You" : p.name);
   // Empty means everyone; only people still on the trip count
   const sharing = splitWith.filter((id) => people.some((p) => p.id === id));
@@ -601,9 +610,9 @@ function WhoPaid({
     <fieldset className="min-w-0 space-y-3 rounded-2xl border bg-card p-3">
       <legend className="px-1 text-sm font-medium">Splitting the cost</legend>
       <div className="space-y-2">
-        <Label htmlFor="paidById">Who paid</Label>
+        <Label htmlFor={ids("paidById")}>Who paid</Label>
         <Select value={paidById || NOBODY} onValueChange={(v) => onPaidBy(v === NOBODY ? "" : v)}>
-          <SelectTrigger id="paidById" className="w-full text-base data-[size=default]:h-12 md:text-sm">
+          <SelectTrigger id={ids("paidById")} className="w-full text-base data-[size=default]:h-12 md:text-sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -619,10 +628,10 @@ function WhoPaid({
         </Select>
       </div>
       <div className="space-y-2">
-        <p className="text-sm font-medium" id="split-with-label">
+        <p className="text-sm font-medium" id={ids("split-with-label")}>
           Split between
         </p>
-        <div className="flex flex-wrap gap-2" role="group" aria-labelledby="split-with-label">
+        <div className="flex flex-wrap gap-2" role="group" aria-labelledby={ids("split-with-label")}>
           {people.map((p) => (
             <button
               key={p.id}

@@ -21,6 +21,8 @@ import { ItemPhoto } from "@/components/builder/item-photo";
 import { DocumentChip } from "@/components/builder/documents-field";
 import { cn } from "@/lib/utils";
 import type { BuilderItem, BuilderStop } from "@/server/trips";
+import { useIds } from "@/lib/use-ids";
+import { DayWeatherLine, WeatherCredit, type WeatherPromise } from "@/components/weather/weather-line";
 
 const shortDay = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", timeZone: "UTC" });
 
@@ -32,6 +34,7 @@ export function ItineraryView({
   items,
   stops,
   readOnly = false,
+  weather = null,
 }: {
   tripId: string;
   currency: string;
@@ -42,7 +45,12 @@ export function ItineraryView({
   stops: BuilderStop[];
   /** Shared view: no editing */
   readOnly?: boolean;
+  /** Weather for upcoming stops, streamed in when ready */
+  weather?: WeatherPromise | null;
 }) {
+  const ids = useIds();
+  // Unique per page: a hidden earlier itinerary (another trip, same dates) can't catch the links
+  const dayId = (date: string) => ids(`day-${date}`);
   const [sheet, setSheet] = useState<ItemSheetState>(null);
   const { days, unscheduled, truncated } = buildItinerary(items, stops, trip);
   const edit = readOnly ? undefined : (item: BuilderItem) => setSheet({ mode: "edit", item });
@@ -51,7 +59,8 @@ export function ItineraryView({
   // Mid-trip, open on today's card (unless the URL already points somewhere).
   useEffect(() => {
     if (!todayInTrip || window.location.hash) return;
-    document.getElementById(`day-${today}`)?.scrollIntoView({ block: "start" });
+    document.getElementById(dayId(today))?.scrollIntoView({ block: "start" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dayId only depends on this instance's id
   }, [todayInTrip, today]);
 
   if (days.length === 0 && unscheduled.length === 0) {
@@ -79,7 +88,7 @@ export function ItineraryView({
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      {days.length > 1 ? <DayStrip days={days} today={today} belowTripTabs={!readOnly} /> : null}
+      {days.length > 1 ? <DayStrip days={days} today={today} belowTripTabs={!readOnly} dayId={dayId} /> : null}
 
       {days.length === 0 ? (
         <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
@@ -91,18 +100,19 @@ export function ItineraryView({
 
       <ol className="space-y-4">
         {days.map((day) => (
-          <DayCard key={day.date} day={day} isToday={day.date === today} currency={currency} onEdit={edit} showStatus={!readOnly} />
+          <DayCard key={day.date} id={dayId(day.date)} day={day} isToday={day.date === today} currency={currency} onEdit={edit} showStatus={!readOnly} weather={weather} />
         ))}
       </ol>
+      <WeatherCredit weather={weather} />
 
       {truncated ? (
         <p className="text-sm text-muted-foreground">Showing the first {MAX_DAYS} days. Check the trip dates if that looks wrong.</p>
       ) : null}
 
       {unscheduled.length ? (
-        <section className="space-y-3 rounded-2xl border border-dashed p-4" aria-labelledby="unscheduled-heading">
+        <section className="space-y-3 rounded-2xl border border-dashed p-4" aria-labelledby={ids("unscheduled-heading")}>
           <div>
-            <h2 id="unscheduled-heading" className="flex items-center gap-2 font-heading text-lg font-extrabold">
+            <h2 id={ids("unscheduled-heading")} className="flex items-center gap-2 font-heading text-lg font-extrabold">
               <CalendarPlusIcon className="size-5 text-muted-foreground" aria-hidden /> Not scheduled yet
             </h2>
             {readOnly ? null : (
@@ -151,7 +161,9 @@ function DayStrip({
   days,
   today,
   belowTripTabs,
+  dayId,
 }: {
+  dayId: (date: string) => string;
   days: ItineraryDay<BuilderItem>[];
   today: string;
   /** In the editor the trip tabs are pinned too, so sit below them */
@@ -180,7 +192,7 @@ function DayStrip({
           return (
             <li key={d.date}>
               <a
-                href={`#day-${d.date}`}
+                href={`#${dayId(d.date)}`}
                 aria-current={isToday ? "date" : undefined}
                 className={cn(
                   "flex h-11 min-w-12 flex-col items-center justify-center rounded-xl border px-2 text-xs leading-tight whitespace-nowrap hover:bg-accent",
@@ -200,12 +212,16 @@ function DayStrip({
 }
 
 function DayCard({
+  id,
+  weather,
   day,
   isToday,
   currency,
   onEdit,
   showStatus,
 }: {
+  id: string;
+  weather: WeatherPromise | null;
   day: ItineraryDay<BuilderItem>;
   isToday: boolean;
   currency: string;
@@ -217,7 +233,7 @@ function DayCard({
 
   return (
     <li
-      id={`day-${day.date}`}
+      id={id}
       className={cn("scroll-mt-48 rounded-2xl border bg-card", isToday && "ring-2 ring-primary")}
       aria-label={`${day.dayNumber ? `Day ${day.dayNumber}, ` : ""}${formatDate(date, { weekday: true })}`}
     >
@@ -228,6 +244,8 @@ function DayCard({
             {isToday ? <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-primary-foreground normal-case">Today</span> : null}
           </p>
           <h2 className="font-heading text-lg font-extrabold">{formatDate(date, { weekday: true })}</h2>
+          {/* Where you end the day */}
+          <DayWeatherLine weather={weather} stopId={day.places.at(-1)?.id ?? null} date={day.date} />
         </div>
         {where.length ? (
           <p className="mt-1 flex min-w-0 flex-wrap items-center justify-end gap-1 text-right text-sm font-medium">

@@ -105,6 +105,9 @@ model User {
   packingBrings PackingItem[] @relation("PackingBrings")
   expensesPaid  Expense[]     @relation("ExpensesPaid")
   expensesAdded Expense[]     @relation("ExpensesAdded")
+  activity      ActivityEvent[] @relation("ActivityActor")
+  activitySeen  ActivitySeen[]
+  comments      ItemComment[]   @relation("CommentsWritten")
   invites     TripInvite[]
   itemsAdded  Item[]       @relation("ItemsAdded")
   itemsPaid   Item[]       @relation("ItemsPaid")
@@ -209,6 +212,9 @@ model Trip {
   settlements Settlement[]
   packing     PackingItem[]
   expenses    Expense[]
+  activity    ActivityEvent[]
+  activitySeen ActivitySeen[]
+  comments    ItemComment[]
   invites TripInvite[]
   calendarFeeds CalendarFeed[]
 
@@ -296,6 +302,7 @@ model Item {
 
   links     ItemLink[]
   documents ItemDocument[]
+  comments  ItemComment[]
 
   @@index([tripId, status])
   @@index([stopId])
@@ -544,4 +551,91 @@ model Expense {
 
   @@unique([tripId, clientId])
   @@index([tripId, spentOn])
+}
+
+/// Weather from Open-Meteo, cached by rounded location (and dates, for typical
+/// weather): forecasts for a few hours, typical weather for a month. Holds no
+/// user or trip data. Old rows are cleared by the daily job.
+model WeatherCache {
+  key       String   @id
+  data      Json
+  fetchedAt DateTime @default(now())
+
+  @@index([fetchedAt])
+}
+
+enum ActivityKind {
+  STOP_ADDED
+  STOP_CHANGED
+  STOP_REMOVED
+  ROUTE_REORDERED
+  ITEM_ADDED
+  ITEM_CHANGED
+  ITEM_REMOVED
+  ITEM_STATUS
+  ITEM_PAYMENT
+  DOCUMENT_ADDED
+  DOCUMENT_REMOVED
+  TRIP_CHANGED
+  VISIBILITY_CHANGED
+  PERSON_JOINED
+  PERSON_LEFT
+  PERSON_REMOVED
+  SPENDING_ADDED
+  SPENDING_CHANGED
+  SPENDING_REMOVED
+  SETTLED
+  SETTLEMENT_UNDONE
+  PACKING_SHARED
+  PACKING_BRINGING
+  COMMENTED
+}
+
+/// "Who changed what" on a trip, for its planners (never on shared pages,
+/// never copied). Personal packing lists are never logged. Repeated edits to
+/// the same thing by the same person close together are merged into one.
+model ActivityEvent {
+  id        String       @id @default(cuid())
+  tripId    String
+  trip      Trip         @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  /// Null if that account was deleted
+  actorId   String?
+  actor     User?        @relation("ActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
+  kind      ActivityKind
+  /// What it's about: its id, and its name at the time (it may be renamed or deleted since)
+  subjectId String?
+  subject   String?
+  /// Small extras, e.g. { "status": "BOOKED" } or the start of a comment
+  detail    Json?
+  createdAt DateTime     @default(now())
+
+  @@index([tripId, createdAt])
+}
+
+/// When each planner last opened a trip's activity, for the "new" dot
+model ActivitySeen {
+  tripId String
+  trip   Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  seenAt DateTime @default(now())
+
+  @@id([tripId, userId])
+}
+
+/// A comment on a booking, for the trip's planners. Never on shared pages, never copied.
+model ItemComment {
+  id        String    @id @default(cuid())
+  itemId    String
+  item      Item      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  tripId    String
+  trip      Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  /// Null if that account was deleted
+  authorId  String?
+  author    User?     @relation("CommentsWritten", fields: [authorId], references: [id], onDelete: SetNull)
+  body      String
+  createdAt DateTime  @default(now())
+
+  @@index([itemId, createdAt])
+  @@index([tripId])
 }

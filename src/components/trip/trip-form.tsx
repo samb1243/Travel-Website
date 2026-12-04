@@ -14,6 +14,7 @@ import { MAX_TRIP_TYPES, normaliseTripTypes, TRIP_TYPE_META, TRIP_TYPES } from "
 import { cn } from "@/lib/utils";
 import type { TripType } from "@/generated/prisma/enums";
 import type { TripFormState } from "@/server/actions/trips";
+import { useIds } from "@/lib/use-ids";
 
 export type TripFormDefaults = {
   title: string;
@@ -39,6 +40,7 @@ export function TripForm({
   submitLabel: string;
   cancelHref: string;
 }) {
+  const ids = useIds();
   const [state, formAction, pending] = useActionState(action, {});
   const [types, setTypes] = useState<TripType[]>(defaults.types);
   const toggleType = (t: TripType) =>
@@ -75,9 +77,9 @@ export function TripForm({
         error={errors.title}
       />
 
-      <fieldset className="min-w-0 space-y-2" aria-describedby="types-hint">
+      <fieldset className="min-w-0 space-y-2" aria-describedby={ids("types-hint")}>
         <legend className="text-sm font-medium">Type of trip</legend>
-        <p id="types-hint" className="text-sm text-muted-foreground">
+        <p id={ids("types-hint")} className="text-sm text-muted-foreground">
           Pick all that fit, up to {MAX_TRIP_TYPES}. People filter by these on Explore.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
@@ -148,9 +150,9 @@ export function TripForm({
               error={errors.travellers}
             />
             <div className="space-y-2">
-              <Label htmlFor="currency">Currency</Label>
+              <Label htmlFor={ids("currency")}>Currency</Label>
               <Select name="currency" value={currency} onValueChange={setCurrency}>
-                <SelectTrigger id="currency" className="w-full text-base data-[size=default]:h-12 md:text-sm">
+                <SelectTrigger id={ids("currency")} className="w-full text-base data-[size=default]:h-12 md:text-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -175,9 +177,9 @@ export function TripForm({
             error={errors.budget}
           />
           <div className="space-y-2">
-            <Label htmlFor="description">Description (optional)</Label>
+            <Label htmlFor={ids("description")}>Description (optional)</Label>
             <Textarea
-              id="description"
+              id={ids("description")}
               name="description"
               rows={4}
               defaultValue={defaults.description}

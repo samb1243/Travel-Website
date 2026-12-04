@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toDateOnly } from "@/lib/dates";
 import { loadEditorTrip } from "@/server/trip-page";
 import { getTripBuilderData } from "@/server/trips";
+import { getTripWeather } from "@/server/weather";
 
 export const metadata: Metadata = { title: "Itinerary" };
 
@@ -21,18 +22,21 @@ async function Itinerary({ params }: { params: Promise<{ id: string }> }) {
   const { trip, user } = await loadEditorTrip(params, "/itinerary");
   const data = await getTripBuilderData(trip.id, user.id);
   if (!data) notFound();
+  const today = toDateOnly(new Date());
 
   return (
     <ItineraryView
       tripId={trip.id}
       currency={trip.currency}
-      today={toDateOnly(new Date())}
+      today={today}
       trip={{
         startDate: trip.startDate ? toDateOnly(trip.startDate) : null,
         endDate: trip.endDate ? toDateOnly(trip.endDate) : null,
       }}
       items={[...data.stops.flatMap((s) => s.items), ...data.tripItems]}
       stops={data.stops}
+      // Not awaited: the page shows at once and the weather streams in
+      weather={getTripWeather(data.stops, today)}
     />
   );
 }

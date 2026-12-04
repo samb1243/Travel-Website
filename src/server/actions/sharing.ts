@@ -16,6 +16,7 @@ import { requireUser } from "@/server/session";
 import { canView, getCopySource } from "@/server/shared-trips";
 import { refreshTripSummary } from "@/server/trip-summary";
 import type { ActionResult } from "@/server/actions/builder";
+import { logActivity } from "@/server/activity";
 
 // Sharing actions. Like every server action these are public HTTP endpoints:
 // each re-checks the user and what they may do, and validates its input.
@@ -25,7 +26,7 @@ const visibilitySchema = z.enum(["PRIVATE", "UNLISTED", "PUBLIC"]);
 
 /** Owner only. Public trips get a publishedAt the first time, for Explore's "newest". */
 export async function setVisibility(tripId: string, visibility: string): Promise<ActionResult> {
-  await requireTripOwner(id.parse(tripId));
+  const user = await requireTripOwner(id.parse(tripId));
   const parsed = visibilitySchema.safeParse(visibility);
   if (!parsed.success) return { ok: false, message: "Pick who can see this trip." };
 
@@ -37,6 +38,7 @@ export async function setVisibility(tripId: string, visibility: string): Promise
       ...(parsed.data === "PUBLIC" && !current.publishedAt ? { publishedAt: new Date() } : {}),
     },
   });
+  await logActivity({ tripId, actorId: user.id, kind: "VISIBILITY_CHANGED", detail: { visibility: parsed.data } });
 
   revalidatePath(`/trips/${tripId}`, "layout");
   revalidatePath(`/t/${current.slug}`);

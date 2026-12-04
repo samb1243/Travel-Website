@@ -159,6 +159,8 @@ export type BuilderItem = {
   documents: { id: string; name: string; contentType: string; size: number }[];
   /** Who added it; only filled in on trips planned together, never on shared pages */
   addedBy: { name: string; isYou: boolean } | null;
+  /** Comments from the group (trips planned together); 0 on shared pages */
+  commentCount: number;
 };
 
 export type BuilderStop = {
@@ -196,6 +198,7 @@ export async function getTripBuilderData(tripId: string, userId: string) {
           links: { orderBy: { position: "asc" } },
           createdBy: { select: { id: true, name: true } },
           documents: { orderBy: { createdAt: "asc" }, select: { id: true, name: true, contentType: true, size: true } },
+          _count: { select: { comments: true } },
         },
       },
       _count: { select: { members: true } },
@@ -239,6 +242,7 @@ export async function getTripBuilderData(tripId: string, userId: string) {
       // Only worth saying who added what when more than one person is planning
       addedBy:
         groupTrip && i.createdBy ? { name: i.createdBy.name, isYou: i.createdBy.id === userId } : null,
+      commentCount: i._count.comments,
     }),
   );
 

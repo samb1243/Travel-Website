@@ -13,6 +13,7 @@ import type { Place } from "@/server/geocode";
 import type { BuilderStop } from "@/server/trips";
 import { PlaceSearch } from "./place-search";
 import { ResponsiveSheet } from "./responsive-sheet";
+import { useIds } from "@/lib/use-ids";
 
 type Location = Pick<Place, "name" | "region" | "country" | "countryCode" | "lat" | "lng" | "placeId">;
 
@@ -54,6 +55,7 @@ function StopForm({
   state: NonNullable<StopSheetState>;
   onDone: () => void;
 }) {
+  const ids = useIds();
   const editing = state.mode === "edit" ? state.stop : null;
   const [location, setLocation] = useState<Location | null>(
     editing && editing.lat !== null
@@ -173,9 +175,9 @@ function StopForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="stop-notes">Notes (optional)</Label>
+            <Label htmlFor={ids("stop-notes")}>Notes (optional)</Label>
             <Textarea
-              id="stop-notes"
+              id={ids("stop-notes")}
               name="notes"
               rows={3}
               defaultValue={editing?.notes ?? ""}

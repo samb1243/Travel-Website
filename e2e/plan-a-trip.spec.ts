@@ -35,7 +35,8 @@ test("sign up and plan a first trip", async ({ page }) => {
   await page.getByRole("button", { name: "Add flight, stay, transport or activity" }).click();
   const form = page.getByRole("dialog");
   await form.getByText("Stay", { exact: true }).click();
-  await form.locator("#title").fill("Guesthouse in Alfama");
+  // By its label: the label must point at this form's field, not a hidden earlier page's
+  await form.getByLabel("Where you're staying").fill("Guesthouse in Alfama");
   await form.getByLabel("Cost").fill("240");
   await form.getByRole("button", { name: /To book/ }).click();
   await form.getByRole("button", { name: "Add", exact: true }).click();

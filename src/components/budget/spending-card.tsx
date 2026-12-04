@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import type { SpendCategory } from "@/generated/prisma/enums";
 import { addExpense, deleteExpense, updateExpense } from "@/server/actions/spending";
 import type { ExpenseRow } from "@/server/spending";
+import { useIds } from "@/lib/use-ids";
 
 type Person = { id: string; name: string };
 /** An entry on screen: saved, or waiting on this device to be sent */
@@ -52,6 +53,7 @@ export function SpendingCard({
   planned: number;
   data: SpendingCardData;
 }) {
+  const ids = useIds();
   const { viewerId, people } = data;
   const together = people.length > 1;
   const money = (n: number, c = currency) => formatMoney(n, c);
@@ -108,10 +110,10 @@ export function SpendingCard({
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border bg-card p-4 lg:col-span-2" aria-labelledby="spending-heading">
+    <section className="space-y-4 rounded-2xl border bg-card p-4 lg:col-span-2" aria-labelledby={ids("spending-heading")}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 id="spending-heading" className="text-sm font-semibold text-muted-foreground">
+          <h2 id={ids("spending-heading")} className="text-sm font-semibold text-muted-foreground">
             Spent on the trip
           </h2>
           <p className="font-heading text-3xl font-extrabold tabular-nums">{money(s.total)}</p>
@@ -268,6 +270,7 @@ function AddExpense({
   viewerId: string;
   people: Person[];
 }) {
+  const ids = useIds();
   const together = people.length > 1;
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
@@ -314,11 +317,11 @@ function AddExpense({
     <form onSubmit={submit} noValidate className="space-y-3 rounded-xl border bg-background/50 p-3" aria-label="Add spending">
       <div className="grid grid-cols-[1fr_6.5rem] gap-2">
         <div className="space-y-1">
-          <Label htmlFor="spend-amount" className="sr-only">
+          <Label htmlFor={ids("spend-amount")} className="sr-only">
             Amount
           </Label>
           <Input
-            id="spend-amount"
+            id={ids("spend-amount")}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             inputMode="decimal"
@@ -329,19 +332,19 @@ function AddExpense({
             className="h-12 text-lg font-semibold tabular-nums"
           />
           {errors.amount ? (
-            <p id="spend-amount-error" className="text-sm text-destructive">
+            <p id={ids("spend-amount-error")} className="text-sm text-destructive">
               {errors.amount}
             </p>
           ) : null}
         </div>
-        <CurrencySelect id="spend-currency" value={currency} onChange={setCurrency} />
+        <CurrencySelect id={ids("spend-currency")} value={currency} onChange={setCurrency} />
       </div>
       <div className="space-y-1">
-        <Label htmlFor="spend-note" className="sr-only">
+        <Label htmlFor={ids("spend-note")} className="sr-only">
           What for (optional)
         </Label>
         <Input
-          id="spend-note"
+          id={ids("spend-note")}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           maxLength={80}
@@ -364,9 +367,9 @@ function AddExpense({
       </button>
       {more ? (
         <div className="space-y-3">
-          <DateField id="spend-date" value={spentOn} onChange={setSpentOn} error={errors.spentOn} />
+          <DateField id={ids("spend-date")} value={spentOn} onChange={setSpentOn} error={errors.spentOn} />
           {together ? (
-            <WhoPaid idPrefix="spend" people={people} viewerId={viewerId} paidById={paidById} onPaidBy={setPaidById} splitWith={splitWith} onSplit={setSplitWith} />
+            <WhoPaid people={people} viewerId={viewerId} paidById={paidById} onPaidBy={setPaidById} splitWith={splitWith} onSplit={setSplitWith} />
           ) : null}
         </div>
       ) : null}
@@ -396,6 +399,7 @@ function EditExpense({
   people: Person[];
   onDone: () => void;
 }) {
+  const ids = useIds();
   const together = people.length > 1;
   const [amount, setAmount] = useState(String(entry.amount));
   const [currency, setCurrency] = useState(entry.currency);
@@ -430,9 +434,9 @@ function EditExpense({
     <form onSubmit={submit} noValidate className="space-y-4">
       <div className="grid grid-cols-[1fr_6.5rem] gap-2">
         <div className="space-y-2">
-          <Label htmlFor="edit-spend-amount">Amount</Label>
+          <Label htmlFor={ids("edit-spend-amount")}>Amount</Label>
           <Input
-            id="edit-spend-amount"
+            id={ids("edit-spend-amount")}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             inputMode="decimal"
@@ -442,22 +446,22 @@ function EditExpense({
           {errors.amount ? <p className="text-sm text-destructive">{errors.amount}</p> : null}
         </div>
         <div className="space-y-2">
-          <Label htmlFor="edit-spend-currency">Currency</Label>
-          <CurrencySelect id="edit-spend-currency" value={currency} onChange={setCurrency} />
+          <Label htmlFor={ids("edit-spend-currency")}>Currency</Label>
+          <CurrencySelect id={ids("edit-spend-currency")} value={currency} onChange={setCurrency} />
         </div>
       </div>
       {currency !== tripCurrency ? (
         <p className="-mt-2 text-sm text-muted-foreground">Counted in {tripCurrency} at today&apos;s rate.</p>
       ) : null}
       <div className="space-y-2">
-        <Label htmlFor="edit-spend-note">What for</Label>
-        <Input id="edit-spend-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={80} className="h-12 text-base" />
+        <Label htmlFor={ids("edit-spend-note")}>What for</Label>
+        <Input id={ids("edit-spend-note")} value={note} onChange={(e) => setNote(e.target.value)} maxLength={80} className="h-12 text-base" />
         {errors.note ? <p className="text-sm text-destructive">{errors.note}</p> : null}
       </div>
       <CategoryChips value={category} onChange={setCategory} />
-      <DateField id="edit-spend-date" value={spentOn} onChange={setSpentOn} error={errors.spentOn} />
+      <DateField id={ids("edit-spend-date")} value={spentOn} onChange={setSpentOn} error={errors.spentOn} />
       {together ? (
-        <WhoPaid idPrefix="edit-spend" people={people} viewerId={viewerId} paidById={paidById} onPaidBy={setPaidById} splitWith={splitWith} onSplit={setSplitWith} />
+        <WhoPaid people={people} viewerId={viewerId} paidById={paidById} onPaidBy={setPaidById} splitWith={splitWith} onSplit={setSplitWith} />
       ) : null}
       {errors.form || errors.paidById || errors.splitWith ? (
         <p className="text-sm text-destructive">{errors.form ?? errors.paidById ?? errors.splitWith}</p>
@@ -523,7 +527,6 @@ function DateField({ id, value, onChange, error }: { id: string; value: string; 
 }
 
 function WhoPaid({
-  idPrefix,
   people,
   viewerId,
   paidById,
@@ -531,7 +534,6 @@ function WhoPaid({
   splitWith,
   onSplit,
 }: {
-  idPrefix: string;
   people: Person[];
   viewerId: string;
   paidById: string;
@@ -539,6 +541,7 @@ function WhoPaid({
   splitWith: string[];
   onSplit: (ids: string[]) => void;
 }) {
+  const ids = useIds();
   const nameOf = (p: Person) => (p.id === viewerId ? "You" : p.name);
   // Empty = everyone; switching someone off lists the rest
   const on = (id: string) => splitWith.length === 0 || splitWith.includes(id);
@@ -551,9 +554,9 @@ function WhoPaid({
   return (
     <div className="space-y-3">
       <div className="space-y-2">
-        <Label htmlFor={`${idPrefix}-paid-by`}>Who paid</Label>
+        <Label htmlFor={ids("paid-by")}>Who paid</Label>
         <Select value={paidById} onValueChange={onPaidBy}>
-          <SelectTrigger id={`${idPrefix}-paid-by`} className="w-full text-base data-[size=default]:h-12 md:text-sm">
+          <SelectTrigger id={ids("paid-by")} className="w-full text-base data-[size=default]:h-12 md:text-sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -566,10 +569,10 @@ function WhoPaid({
         </Select>
       </div>
       <div className="space-y-2">
-        <p className="text-sm font-medium" id={`${idPrefix}-split-label`}>
+        <p className="text-sm font-medium" id={ids("split-label")}>
           Split between
         </p>
-        <div className="flex flex-wrap gap-2" role="group" aria-labelledby={`${idPrefix}-split-label`}>
+        <div className="flex flex-wrap gap-2" role="group" aria-labelledby={ids("split-label")}>
           {people.map((p) => (
             <button
               key={p.id}

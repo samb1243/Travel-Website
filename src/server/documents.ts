@@ -9,6 +9,7 @@ import {
   MAX_DOCUMENTS_PER_TRIP,
 } from "@/lib/documents";
 import { editableBy } from "@/server/permissions";
+import { logActivity } from "@/server/activity";
 
 // Tickets and documents on bookings. Personal (names, passport numbers,
 // QR codes): only ever read for someone who can edit the trip, checked on
@@ -20,7 +21,7 @@ export class DocumentError extends Error {}
 export async function saveDocument(userId: string, itemId: string, file: Blob, rawName: string): Promise<{ id: string; name: string }> {
   const item = await db.item.findFirst({
     where: { id: itemId, trip: editableBy(userId) },
-    select: { id: true, tripId: true, _count: { select: { documents: true } } },
+    select: { id: true, tripId: true, title: true, _count: { select: { documents: true } } },
   });
   if (!item) throw new DocumentError("not-found");
   if (item._count.documents >= MAX_DOCUMENTS_PER_ITEM) throw new DocumentError(`A booking can have up to ${MAX_DOCUMENTS_PER_ITEM} files.`);
@@ -61,6 +62,7 @@ export async function saveDocument(userId: string, itemId: string, file: Blob, r
     },
     select: { id: true, name: true },
   });
+  await logActivity({ tripId: item.tripId, actorId: userId, kind: "DOCUMENT_ADDED", subjectId: item.id, subject: item.title });
   return doc;
 }
 

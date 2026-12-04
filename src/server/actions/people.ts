@@ -10,6 +10,7 @@ import { requireTripOwner } from "@/server/permissions";
 import { rateLimit } from "@/server/rate-limit";
 import { requireUser } from "@/server/session";
 import type { ActionResult } from "@/server/actions/builder";
+import { logActivity } from "@/server/activity";
 
 // Planning together. Like every server action these are public endpoints, so
 // each one checks who's calling and what they may do:
@@ -54,9 +55,11 @@ export async function turnOffInviteLink(tripId: string): Promise<ActionResult> {
 
 /** Removes someone from the trip. Owner only (members use leaveTrip). */
 export async function removeMember(tripId: string, userId: string): Promise<ActionResult> {
-  await requireTripOwner(id.parse(tripId));
+  const owner = await requireTripOwner(id.parse(tripId));
   const { count } = await db.tripMember.deleteMany({ where: { tripId, userId: id.parse(userId) } });
   if (!count) return { ok: false, message: "They're not on this trip any more." };
+  const removed = await db.user.findUnique({ where: { id: userId }, select: { name: true } });
+  await logActivity({ tripId, actorId: owner.id, kind: "PERSON_REMOVED", detail: { person: removed?.name ?? "someone" } });
   await forgetPacking(tripId, userId);
   revalidatePath(`/trips/${tripId}`, "layout");
   return { ok: true };
@@ -67,6 +70,7 @@ export async function leaveTrip(tripId: string): Promise<ActionResult> {
   const user = await requireUser();
   const { count } = await db.tripMember.deleteMany({ where: { tripId: id.parse(tripId), userId: user.id } });
   if (!count) return { ok: false, message: "You're not a member of this trip." };
+  await logActivity({ tripId, actorId: user.id, kind: "PERSON_LEFT" });
   await forgetPacking(tripId, user.id);
   revalidatePath("/dashboard");
   redirect("/dashboard?left=1");
@@ -99,6 +103,7 @@ export async function acceptInvite(inviteToken: string): Promise<ActionResult> {
         return { ok: false, message: `A trip can have up to ${MAX_TRIP_PEOPLE} people.` };
       }
       await db.tripMember.create({ data: { tripId: trip.id, userId: user.id } });
+      await logActivity({ tripId: trip.id, actorId: user.id, kind: "PERSON_JOINED" });
     }
   }
   revalidatePath("/dashboard");

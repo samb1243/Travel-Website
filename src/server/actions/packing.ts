@@ -10,6 +10,7 @@ import { packingAddSchema, packingUpdateSchema, readSavedPackingList, type Packi
 import { requireTripEditor } from "@/server/permissions";
 import { tripPeopleIds } from "@/server/people";
 import { requireUser, type CurrentUser } from "@/server/session";
+import { logActivity } from "@/server/activity";
 
 // Packing lists. Each planner's own list is theirs alone: nobody else can see,
 // tick or change it, even on a trip planned together. The group's shared list
@@ -73,15 +74,18 @@ export async function addPackingItem(tripId: string, input: PackingAddInput): Pr
   const { name, quantity, shared } = parsed.data;
   const ownerId = shared ? null : user.id;
   if ((await roomLeft(tripId, ownerId)) <= 0) return { ok: false, message: `A packing list can have up to ${MAX_PACKING_ITEMS} things.` };
-  await db.packingItem.create({
+  const created = await db.packingItem.create({
     data: { tripId, ownerId, name, quantity, category: parsed.data.category ?? guessPackingCategory(name) },
+    select: { id: true },
   });
+  // Only the shared list: your own list is nobody else's business
+  if (shared) await logActivity({ tripId, actorId: user.id, kind: "PACKING_SHARED", subjectId: created.id, subject: name });
   revalidate(tripId);
   return { ok: true };
 }
 
 export async function updatePackingItem(itemId: string, input: PackingUpdateInput): Promise<Result> {
-  const { tripId, ownerId } = await requirePackingItem(itemId);
+  const { tripId, ownerId, user } = await requirePackingItem(itemId);
   const parsed = packingUpdateSchema.safeParse(input);
   if (!parsed.success) {
     const errors = Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message]));
@@ -92,7 +96,19 @@ export async function updatePackingItem(itemId: string, input: PackingUpdateInpu
   if (bringerId && (ownerId !== null || !(await tripPeopleIds(tripId)).has(bringerId))) {
     return { ok: false, message: "Pick someone on this trip.", errors: { bringerId: "Pick someone on this trip" } };
   }
+  const before = await db.packingItem.findUniqueOrThrow({ where: { id: itemId }, select: { bringerId: true } });
   await db.packingItem.update({ where: { id: itemId }, data: { name, category, quantity, bringerId: ownerId === null ? bringerId : null } });
+  if (ownerId === null && before.bringerId !== bringerId) {
+    const bringer = bringerId ? await db.user.findUnique({ where: { id: bringerId }, select: { name: true } }) : null;
+    await logActivity({
+      tripId,
+      actorId: user.id,
+      kind: "PACKING_BRINGING",
+      subjectId: itemId,
+      subject: name,
+      detail: { bringer: bringer ? bringer.name.split(" ")[0] : null },
+    });
+  }
   revalidate(tripId);
   return { ok: true };
 }
