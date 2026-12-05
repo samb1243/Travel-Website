@@ -13,10 +13,14 @@ export const passwordSchema = z
 
 export const nameSchema = z.string().trim().min(1, "Enter your name").max(80, "Keep it under 80 characters");
 
+export const TERMS_REQUIRED = "Tick the box to agree to the terms of use and privacy policy.";
+
 export const signUpSchema = z.object({
   name: nameSchema,
   email: emailSchema,
   password: passwordSchema,
+  // The form's tick box sends "on"; the server checks acceptTerms === true again (src/lib/auth.ts)
+  acceptTerms: z.literal("on", TERMS_REQUIRED).transform(() => true as const),
 });
 
 export const logInSchema = z.object({

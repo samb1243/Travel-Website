@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { SupportLink } from "@/components/support-link";
+import { APP_NAME } from "@/lib/brand";
+import { supportLinkFrom } from "@/lib/support";
+
+const LINKS = [
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/partners", label: "Partner links" },
+] as const;
+
+/** Legal links at the foot of every page. Bottom padding keeps it clear of the phone tab bar. */
+export function SiteFooter() {
+  const support = supportLinkFrom(process.env);
+  return (
+    <footer className="border-t print:hidden">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-1 px-4 pt-4 pb-24 text-sm text-muted-foreground md:pb-6">
+        <span>{APP_NAME}</span>
+        <nav aria-label="Legal" className="contents">
+          {LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center hover:text-foreground hover:underline">
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+        {support ? (
+          <SupportLink link={support} className="min-h-11 font-medium text-foreground hover:underline sm:ml-auto" />
+        ) : null}
+      </div>
+    </footer>
+  );
+}

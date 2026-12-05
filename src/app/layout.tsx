@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Overpass, Overpass_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { MobileTabBar } from "@/components/main-nav";
 import { ThemeSync, themeScript } from "@/components/theme";
 import { colorsScript } from "@/components/colors-cache";
@@ -69,10 +70,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <OfflineBanner />
         <ServiceWorkerRegister />
-        {/* Bottom padding keeps content clear of the phone tab bar. */}
-        <main id="main" tabIndex={-1} className="mx-auto w-full outline-none max-w-5xl flex-1 px-4 pt-6 pb-24 md:pb-10 print:max-w-none print:p-0">
+        {/* The footer below has the padding that keeps content clear of the phone tab bar. */}
+        <main id="main" tabIndex={-1} className="mx-auto w-full outline-none max-w-5xl flex-1 px-4 pt-6 pb-10 print:max-w-none print:p-0">
           {children}
         </main>
+        <SiteFooter />
         <MobileTabBar />
         <Toaster position="top-center" />
       </body>

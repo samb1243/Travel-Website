@@ -114,6 +114,9 @@ model User {
   passportCountry String?    @db.Char(2)
   /// Daily email of what the others changed on trips planned together
   activityEmails Boolean     @default(true)
+  /// When they agreed to the terms of use and privacy policy (at sign-up). Null
+  /// for accounts made before the tick box existed.
+  termsAcceptedAt DateTime?
   comments      ItemComment[]   @relation("CommentsWritten")
   invites     TripInvite[]
   itemsAdded  Item[]       @relation("ItemsAdded")

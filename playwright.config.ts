@@ -59,6 +59,8 @@ export default defineConfig({
       CRON_SECRET: "",
       // No calls to the weather service from tests
       WEATHER: "off",
+      // Shows the tip link (never opened by the tests)
+      SUPPORT_URL: "https://ko-fi.com/tripster-test",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   },

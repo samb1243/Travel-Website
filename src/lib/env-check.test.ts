@@ -10,6 +10,8 @@ const good = {
   NEXT_PUBLIC_MAPTILER_KEY: "abcdefgh1234",
   NOMINATIM_USER_AGENT: "Tripster (https://tripster.example.com)",
   CRON_SECRET: "c7Hq2Lx9Vb4Nm1Pz8Kd3Rf6Tw0Ys5Ja",
+  LEGAL_NAME: "Sam Smith",
+  LEGAL_EMAIL: "privacy@tripster.example.com",
 };
 
 describe("checkProductionSettings", () => {
@@ -30,6 +32,10 @@ describe("checkProductionSettings", () => {
   it("rejects a site address with a path or without https", () => {
     expect(checkProductionSettings({ ...good, BETTER_AUTH_URL: "https://tripster.example.com/" }).errors).toHaveLength(1);
     expect(checkProductionSettings({ ...good, BETTER_AUTH_URL: "tripster.example.com" }).errors).toHaveLength(1);
+  });
+
+  it("warns when the privacy policy has no one to contact", () => {
+    expect(checkProductionSettings({ ...good, LEGAL_EMAIL: "" }).warnings).toEqual([expect.stringContaining("LEGAL_NAME / LEGAL_EMAIL")]);
   });
 
   it("only warns about optional services", () => {

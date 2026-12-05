@@ -5,6 +5,7 @@ import { ChecklistView } from "@/components/checklist/checklist-view";
 import { PackingView } from "@/components/checklist/packing-view";
 import { EntryView } from "@/components/checklist/entry-view";
 import { tripCountries } from "@/lib/entry";
+import { esimLinkFor, partnerConfigFrom, partnerLinkFor, type PartnerLink } from "@/lib/partners";
 import { getEntryData } from "@/server/entry";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toDateOnly } from "@/lib/dates";
@@ -38,6 +39,22 @@ async function Checklist({ params }: { params: Promise<{ id: string }> }) {
   // Items already come sorted by time; the checklist regroups them by status.
   const items = [...data.stops.flatMap((s) => s.items), ...data.tripItems];
   const stops = data.stops.map(({ id, name, arriveOn }) => ({ id, name, arriveOn }));
+  const today = toDateOnly(new Date());
+
+  // Partner searches (affiliate links) for things still to book, and eSIMs per country
+  const partners = partnerConfigFrom(process.env);
+  const stopById = new Map(data.stops.map((s) => [s.id, s]));
+  const partnerLinks: Record<string, PartnerLink> = {};
+  for (const i of items) {
+    const link = partnerLinkFor(i, (i.stopId && stopById.get(i.stopId)) || null, partners, today);
+    if (link) partnerLinks[i.id] = link;
+  }
+  const countries = tripCountries(data.stops);
+  const esimLinks: Record<string, PartnerLink> = {};
+  for (const c of countries) {
+    const link = esimLinkFor(c, partners);
+    if (link) esimLinks[c.code] = link;
+  }
 
   const type = primaryTripType(trip.types);
   const hasDates = Boolean(trip.startDate && trip.endDate);
@@ -50,9 +67,10 @@ async function Checklist({ params }: { params: Promise<{ id: string }> }) {
     <ChecklistView
       tripId={trip.id}
       currency={trip.currency}
-      today={toDateOnly(new Date())}
+      today={today}
       items={items}
       stops={stops}
+      partnerLinks={partnerLinks}
       packing={
         <PackingView
           tripId={trip.id}
@@ -62,7 +80,7 @@ async function Checklist({ params }: { params: Promise<{ id: string }> }) {
           suggestionFor={suggestionFor}
         />
       }
-      entry={<EntryView tripId={trip.id} countries={tripCountries(data.stops)} data={entry} />}
+      entry={<EntryView tripId={trip.id} countries={countries} data={entry} esimLinks={esimLinks} />}
     />
   );
 }

@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { APP_NAME } from "@/lib/brand";
 import { authClient } from "@/lib/auth-client";
 import { authErrorMessage, FormError } from "./form-bits";
 
@@ -44,6 +46,18 @@ export function GoogleButton({ next }: { next: string }) {
         <GoogleIcon />
         Continue with Google
       </Button>
+      {/* A new account made with Google agrees to the terms here (there's no form to tick) */}
+      <p className="text-center text-xs text-muted-foreground">
+        New to {APP_NAME}? Continuing with Google means you agree to the{" "}
+        <Link href="/terms" target="_blank" className="underline underline-offset-2">
+          terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" target="_blank" className="underline underline-offset-2">
+          privacy policy
+        </Link>
+        .
+      </p>
       <FormError message={error} />
     </div>
   );

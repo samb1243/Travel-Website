@@ -259,6 +259,36 @@ and country).
 - An item still to book with a "Booking" link shows it as a button, so you can book in one tap.
 - On a copied trip, items whose original had a confirmation show **Add your confirmation**
   until you add your own confirmation number or link.
+- **Partner links:** a stay or activity still to book, with no booking link of its own, shows a
+  search on a partner site for its place and dates ("Find stays on Booking.com"), marked **Ad**.
+  See [Partner links](#partner-links).
+
+### Support Tripster (tips)
+
+An optional tip link (`src/lib/support.ts`), shown in the footer and on Profile once
+`SUPPORT_URL` is set to your own Ko-fi, Buy Me a Coffee, Stripe payment link or similar
+(`https://` only). Tips are voluntary and unlock nothing; payment happens on that site, so
+Tripster never handles card details. Hidden until set.
+
+### Partner links
+
+Affiliate links, one way the site can earn money (`src/lib/partners.ts`, explained to
+travellers at `/partners`).
+
+- Shown on the Checklist's Booking view for items **still to book** that have **no booking
+  link of their own**: stays (Booking.com), things to do (GetYourGuide), and flights or trains
+  and buses if you set up a partner for them. The Entry tab can show an eSIM link per country.
+- Built only from the stop's place name, country and dates (dates in the past are left out).
+  Nothing personal goes in the link, and links people add themselves are never changed.
+- Each is marked **Ad**, opens with `rel="sponsored"`, and the page says once what they are.
+  Never on shared pages, Explore or family links.
+- Settings (`.env.example`): without any, stays and things to do are plain searches that earn
+  nothing. Set `BOOKING_AFFILIATE_ID` and `GETYOURGUIDE_PARTNER_ID` once you've joined those
+  programmes. Any kind (`STAYS`, `ACTIVITIES`, `FLIGHTS`, `TRANSPORT`, `ESIM`) can point at
+  another site with `PARTNER_<KIND>_URL` (an `https://` address with `{place}`, `{city}`,
+  `{country}`, `{from}`, `{to}`, `{start}`, `{end}`, or for eSIMs `{country}`,
+  `{countryCode}`, `{countrySlug}`) and `PARTNER_<KIND>_NAME`; `PARTNER_<KIND>_URL=off` hides
+  one kind, `PARTNER_LINKS=off` hides them all.
 
 ### Visas and entry
 
@@ -562,7 +592,7 @@ private trips") are enforced, and where.
 
 **Permissions: users can only edit their own trips**
 - Every server action is a public HTTP endpoint, so each one checks the caller itself before
-  touching data, whatever the UI sends (`src/server/actions/*`). There are 53, and nothing else
+  touching data, whatever the UI sends (`src/server/actions/*`). There are 54, and nothing else
   is exported from those files (anything exported from a `"use server"` file becomes callable).
 - Access checks live in one place, `src/server/permissions.ts`: `requireTripEditor`,
   `requireStopEditor` and `requireItemEditor` allow the owner and members; `requireTripOwner`
@@ -718,6 +748,31 @@ page, in light and dark mode at phone size (all clean), plus keyboard checks:
 Automated checks catch only part of the problems; a pass with a real screen reader (NVDA on
 Windows, VoiceOver on iPhone) is still worth doing before launch.
 
+## Privacy, terms and your data
+
+Checked against a common legal checklist for web apps (December 2026):
+
+| Item | Where it stands |
+| --- | --- |
+| Privacy policy | `/privacy`: what's kept, why, for how long, who else handles it, cookies, AI, rights |
+| Subprocessors published | `/privacy#subprocessors`, from `SUBPROCESSORS` in `src/lib/legal.ts` (keep it in step with the code) |
+| Terms, with capped liability | `/terms`: liability capped at £100 except where the law forbids, no uptime promise |
+| Tick box to accept the terms | Sign-up form, checked again on the server (`hooks` in `src/lib/auth.ts`); `User.termsAcceptedAt` records when. Google sign-up: a notice beside the button |
+| Data export | Profile → Your data → **Download your data** (`GET /api/account/export`, `src/server/account-export.ts`): one JSON file, your own data only |
+| Account deletion | Profile → Your data → **Delete account** (`deleteAccount`): type your email to confirm |
+| Cookie banner with Reject | Not needed: one essential login cookie, no analytics, ads or trackers. If you ever add any, they need a banner with Reject first |
+| No trackers before consent | None at all |
+| Unsubscribe in emails | Reminders and group updates: a link plus one-click `List-Unsubscribe` headers |
+| Don't train AI on user data | Never; Claude reads an email only when asked (stated in the policy) |
+| Licensed fonts, images, packages | Overpass (SIL OFL), Lucide (ISC), flags (CC BY 4.0) credited on `/terms#credits`; production packages are MIT, Apache 2.0, ISC, BSD or similar (sharp's image library is LGPL, used unmodified on the server); demo photos are Unsplash and never go live |
+| No false SOC 2 / uptime claims, no logos without permission | None made; keep it that way |
+| Auto-renewal disclosure, online cancellation | No paid plans. If you add any: show the renewal terms before payment, and let people cancel online as easily as they signed up |
+| DPA for business users | Not offered to businesses yet. Needed if companies put their staff's data in |
+
+Who runs the site comes from `LEGAL_NAME`, `LEGAL_EMAIL` and optionally `LEGAL_ADDRESS`, `LEGAL_LAW`
+(`.env.example`); until set, the pages show a highlighted placeholder and the live server warns.
+**Have a lawyer read both pages before launch:** they're a careful starting point, not legal advice.
+
 ## Before going live
 
 **[DEPLOY.md](DEPLOY.md)** walks through putting Tripster online on Vercel + Neon, with Resend
@@ -747,6 +802,8 @@ Still worth doing as it grows:
 - [ ] Pasted photo and avatar links load from other sites in viewers' browsers. Consider
       re-hosting them too if that matters.
 - [ ] Check the name "Tripster" isn't taken where you launch; other travel businesses use it.
+- [ ] Partner links: join the affiliate programmes and check their rules on how links must be
+      labelled and where they may appear (see [Partner links](#partner-links)).
 
 ## Phase 2 (planned, not built)
 

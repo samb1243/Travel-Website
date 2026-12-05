@@ -119,6 +119,8 @@ export function authErrorMessage(error: { code?: string; message?: string; statu
       return "Your current password is wrong.";
     case "INVALID_TOKEN":
       return "This reset link has expired or was already used. Request a new one.";
+    case "TERMS_NOT_ACCEPTED":
+      return error.message ?? "Tick the box to agree to the terms of use and privacy policy.";
     case "CREDENTIAL_ACCOUNT_NOT_FOUND":
       return "This account signs in with Google, so it has no password to change.";
   }

@@ -21,6 +21,7 @@ import { deleteDocument } from "@/server/actions/documents";
 import { setActivityEmails, setEmailReminders } from "@/server/actions/reminders";
 import { saveCountryEntry, setPassportCountry } from "@/server/actions/entry";
 import { getFamilyLink, resetFamilyLink, turnOffFamilyLink } from "@/server/actions/family";
+import { deleteAccount } from "@/server/actions/account";
 import { openActivity } from "@/server/actions/activity";
 import { addComment, deleteComment, loadComments } from "@/server/actions/comments";
 import { addExpense, deleteExpense, updateExpense } from "@/server/actions/spending";
@@ -221,6 +222,7 @@ describe("signed out", () => {
     ["getFamilyLink", () => getFamilyLink(fixture.trip.id)],
     ["resetFamilyLink", () => resetFamilyLink(fixture.trip.id)],
     ["turnOffFamilyLink", () => turnOffFamilyLink(fixture.trip.id)],
+    ["deleteAccount", () => deleteAccount("anyone@example.com")],
     ["startPackingList", () => startPackingList(fixture.trip.id, "suggested")],
     ["addPackingItem", () => addPackingItem(fixture.trip.id, { name: "Socks" })],
     ["updatePackingItem", () => updatePackingItem("any-id", { name: "Socks", category: "CLOTHES", quantity: 1 })],

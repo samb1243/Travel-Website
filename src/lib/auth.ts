@@ -1,9 +1,10 @@
 import "server-only";
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { APP_NAME } from "@/lib/brand";
-import { sanitizeUserFields } from "@/lib/validation/auth";
+import { sanitizeUserFields, TERMS_REQUIRED } from "@/lib/validation/auth";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/server/email";
 
@@ -54,6 +55,8 @@ export const auth = betterAuth({
     additionalFields: {
       // Changed only through our own validated profile action.
       homeCurrency: { type: "string", required: false, defaultValue: "EUR", input: false },
+      // Set by the server at sign-up (below), never from the request.
+      termsAcceptedAt: { type: "date", required: false, input: false },
     },
   },
 
@@ -72,11 +75,23 @@ export const auth = betterAuth({
   // so Better Auth's generic "update user" endpoint is switched off.
   disabledPaths: ["/update-user"],
 
+  // Signing up with email needs the "I agree to the terms and privacy policy"
+  // box ticked, checked here as well as in the form.
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-up/email" && ctx.body?.acceptTerms !== true) {
+        throw new APIError("BAD_REQUEST", { message: TERMS_REQUIRED, code: "TERMS_NOT_ACCEPTED" });
+      }
+    }),
+  },
+
   // Sign-up and Google sign-in write users without going through our forms,
-  // so clean the name and avatar here too (defence in depth).
+  // so clean the name and avatar here too (defence in depth). New accounts
+  // record when the terms were agreed: the tick box for email sign-up, the
+  // notice beside "Continue with Google" for Google.
   databaseHooks: {
     user: {
-      create: { before: async (user) => ({ data: sanitizeUserFields(user) }) },
+      create: { before: async (user) => ({ data: { ...sanitizeUserFields(user), termsAcceptedAt: new Date() } }) },
       update: { before: async (user) => ({ data: sanitizeUserFields(user) }) },
     },
   },

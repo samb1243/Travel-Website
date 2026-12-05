@@ -10,6 +10,10 @@ test("sign up and plan a first trip", async ({ page }) => {
   await page.getByLabel("Your name").fill("Robin Test");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("a-long-test-password");
+  // The terms have to be agreed first
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Tick the box to agree to the terms of use and privacy policy.")).toBeVisible();
+  await page.getByRole("checkbox", { name: /I agree to the terms of use and privacy policy/ }).check();
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
 

@@ -24,6 +24,18 @@ Keep every key and password in a password manager, never in a file in the repo.
 - [ ] **Google sign-in** (optional), step 7: redirect URI
       `https://your-site/api/auth/callback/google`; set both Google settings.
 - [ ] **Claude email reading** (optional): set `ANTHROPIC_API_KEY`.
+- [ ] **Legal pages:** set `LEGAL_NAME` and `LEGAL_EMAIL` (and `LEGAL_ADDRESS` if you're a
+      business), then read `/privacy` and `/terms` on the live site. Check the subprocessor list
+      matches the services you actually signed up for (regions, optional ones) and have a lawyer
+      look over both pages. If you're in the UK, check whether you must pay the ICO data
+      protection fee.
+- [ ] **Tips** (optional): make a Ko-fi, Buy Me a Coffee or Stripe payment link page and set
+      `SUPPORT_URL`. Tips are income: keep a note of them for tax.
+- [ ] **Partner links** (optional, earns commission): join Booking.com's affiliate partner
+      programme and GetYourGuide's partner programme (or one network such as Travelpayouts);
+      set `BOOKING_AFFILIATE_ID` and `GETYOURGUIDE_PARTNER_ID`, and `PARTNER_<KIND>_URL` /
+      `_NAME` for flights, trains and buses or eSIMs (README → Partner links). Read each
+      programme's terms on labelling links. Earning money means the paid plans below.
 - [ ] Check each service's free-tier limits and terms (Vercel's and Open-Meteo's free plans are
       non-commercial).
 

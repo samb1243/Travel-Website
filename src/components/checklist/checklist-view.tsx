@@ -11,6 +11,7 @@ import { ItemSheet, type ItemSheetState } from "@/components/builder/item-sheet"
 import { AddConfirmationChip } from "@/components/builder/status-badges";
 import { DocumentChip } from "@/components/builder/documents-field";
 import { EmptyState } from "@/components/empty-state";
+import { PartnerChip, PartnerNote } from "@/components/partner-link";
 import { BookingProgress } from "@/components/trip/booking-progress";
 import { Button } from "@/components/ui/button";
 import {
@@ -40,6 +41,7 @@ import {
 import { formatDate, formatItemWhen, plural } from "@/lib/format";
 import { parseDateOnly } from "@/lib/dates";
 import { linkButtonLabel } from "@/lib/item-categories";
+import { showPartnerLink, type PartnerLink } from "@/lib/partners";
 import {
   effectivePayment,
   isOpen,
@@ -85,6 +87,7 @@ export function ChecklistView({
   stops,
   packing,
   entry,
+  partnerLinks = {},
 }: {
   tripId: string;
   currency: string;
@@ -96,6 +99,8 @@ export function ChecklistView({
   packing: ReactNode;
   /** Visa and entry notes per country, the fourth view */
   entry: ReactNode;
+  /** Partner searches by item id; shown while the item is still to book */
+  partnerLinks?: Record<string, PartnerLink>;
 }) {
   // Changes show at once; the server's data replaces them when the action finishes.
   const [shown, applyChange] = useOptimistic(items, (current, change: Change) =>
@@ -208,6 +213,8 @@ export function ChecklistView({
   const counts = countStatuses(shown);
   const booking = buildChecklist(shown, stops, today, BOOKING_ORDER, bookingGroupOf);
   const { dueSoon, overdue } = booking;
+  const partnerFor = (item: BuilderItem) => (view === "booking" && showPartnerLink(item) ? partnerLinks[item.id] : undefined);
+  const anyPartner = shown.some((i) => partnerFor(i));
   const sections =
     view === "booking"
       ? BOOKING_ORDER.map((k) => ({ key: k, meta: BOOKING_GROUPS[k], entries: booking.groups[k] }))
@@ -235,6 +242,7 @@ export function ChecklistView({
             ? "Tap a circle to mark something booked or bought. Tap a status to pick another, or anywhere else on a card to edit it."
             : "Tap a circle to mark something paid. Tap a status to pick another, or anywhere else on a card to edit it."}
         </p>
+        {anyPartner ? <PartnerNote /> : null}
       </div>
 
       {view === "booking" && counts.TO_BOOK + counts.TO_BUY === 0 ? (
@@ -253,6 +261,7 @@ export function ChecklistView({
                 entry={entry}
                 view={view}
                 currency={currency}
+                partnerLink={partnerFor(entry.item)}
                 onToggle={() => toggle(entry.item)}
                 onPickStatus={(s) => changeStatus(entry.item, s)}
                 onPickPayment={(p) => changePayment(entry.item, p)}
@@ -320,6 +329,7 @@ function ChecklistRow({
   entry,
   view,
   currency,
+  partnerLink,
   onToggle,
   onPickStatus,
   onPickPayment,
@@ -328,6 +338,7 @@ function ChecklistRow({
   entry: ChecklistEntry<BuilderItem>;
   view: View;
   currency: string;
+  partnerLink?: PartnerLink;
   onToggle: () => void;
   onPickStatus: (status: ItemStatus) => void;
   onPickPayment: (payment: PaymentStatus | null) => void;
@@ -459,6 +470,7 @@ function ChecklistRow({
                 {linkButtonLabel(bookingLink)}
               </a>
             ) : null}
+            {partnerLink ? <PartnerChip link={partnerLink} /> : null}
           </div>
         </div>
       </div>

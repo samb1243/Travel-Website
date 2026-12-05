@@ -3,12 +3,14 @@
 import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { CheckIcon, ExternalLinkIcon, InfoIcon, MapPinnedIcon } from "lucide-react";
+import { PartnerChip, PartnerNote } from "@/components/partner-link";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { adviceFor, COUNTRY_CODES, countryName, ENTRY_CHECKS, MAX_ENTRY_NOTES, type EntryCheckKey } from "@/lib/entry";
 import { flagEmoji } from "@/lib/format";
+import type { PartnerLink } from "@/lib/partners";
 import { useIds } from "@/lib/use-ids";
 import { cn } from "@/lib/utils";
 import { saveCountryEntry, setPassportCountry } from "@/server/actions/entry";
@@ -21,7 +23,18 @@ const NONE = "none";
  * government's official travel advice, a checklist and your notes. Tripster
  * never says what the rules are; only you see this.
  */
-export function EntryView({ tripId, countries, data }: { tripId: string; countries: { code: string; name: string }[]; data: EntryData }) {
+export function EntryView({
+  tripId,
+  countries,
+  data,
+  esimLinks = {},
+}: {
+  tripId: string;
+  countries: { code: string; name: string }[];
+  data: EntryData;
+  /** Partner eSIM links by country code, if an eSIM partner is set up */
+  esimLinks?: Record<string, PartnerLink>;
+}) {
   const ids = useIds();
   const [passport, setPassport] = useOptimistic(data.passportCountry);
   const [, start] = useTransition();
@@ -65,11 +78,19 @@ export function EntryView({ tripId, countries, data }: { tripId: string; countri
             each country, then tick things off here.
           </span>
         </p>
+        {countries.some((c) => esimLinks[c.code] && adviceFor(passport, c.code).kind !== "home") ? <PartnerNote /> : null}
       </section>
 
       {countries.length ? (
         countries.map((c) => (
-          <CountryCard key={c.code} tripId={tripId} country={c} passport={passport} saved={data.entries[c.code] ?? { done: [], notes: null }} />
+          <CountryCard
+            key={c.code}
+            tripId={tripId}
+            country={c}
+            passport={passport}
+            saved={data.entries[c.code] ?? { done: [], notes: null }}
+            esim={esimLinks[c.code]}
+          />
         ))
       ) : (
         <p className="flex items-start gap-2 rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">
@@ -86,11 +107,13 @@ function CountryCard({
   country,
   passport,
   saved,
+  esim,
 }: {
   tripId: string;
   country: { code: string; name: string };
   passport: string | null;
   saved: { done: EntryCheckKey[]; notes: string | null };
+  esim?: PartnerLink;
 }) {
   const ids = useIds();
   const [done, setDone] = useOptimistic(saved.done);
@@ -148,6 +171,8 @@ function CountryCard({
             : "Set the passport you travel on above for a link to official advice."}
         </p>
       )}
+
+      {esim && advice.kind !== "home" ? <PartnerChip link={esim} className="self-start" /> : null}
 
       {advice.kind !== "home" ? (
         <ul className="space-y-1">

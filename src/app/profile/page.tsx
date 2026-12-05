@@ -6,6 +6,11 @@ import { ChangePasswordForm } from "@/components/profile/change-password-form";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { ColorSettings } from "@/components/profile/color-settings";
 import { EmailSwitch } from "@/components/profile/reminder-settings";
+import { YourData } from "@/components/profile/your-data";
+import { SupportLink } from "@/components/support-link";
+import { Button } from "@/components/ui/button";
+import { APP_NAME } from "@/lib/brand";
+import { supportLinkFrom } from "@/lib/support";
 import { cleanCustomColors } from "@/lib/colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { db } from "@/lib/db";
@@ -24,9 +29,9 @@ export default function ProfilePage() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
+    <section id={id} className="scroll-mt-24 space-y-4 rounded-2xl border bg-card p-5 sm:p-6">
       <h2 className="font-heading text-lg font-extrabold">{title}</h2>
       {children}
     </section>
@@ -35,12 +40,15 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 async function Profile() {
   const user = await requireUser("/profile");
-  const [accounts, prefs] = await Promise.all([
+  const [accounts, prefs, ownedTrips, sharedOwnedTrips] = await Promise.all([
     db.account.findMany({ where: { userId: user.id }, select: { providerId: true } }),
     db.user.findUnique({ where: { id: user.id }, select: { colors: true, emailReminders: true, activityEmails: true } }),
+    db.trip.count({ where: { ownerId: user.id } }),
+    db.trip.count({ where: { ownerId: user.id, members: { some: {} } } }),
   ]);
   const hasPassword = accounts.some((a) => a.providerId === "credential");
   const hasGoogle = accounts.some((a) => a.providerId === "google");
+  const support = supportLinkFrom(process.env);
 
   return (
     <>
@@ -77,6 +85,22 @@ async function Profile() {
             <ChangePasswordForm />
           </div>
         ) : null}
+      </Section>
+
+      {support ? (
+        <Section id="support" title={`Support ${APP_NAME}`}>
+          <p className="text-sm text-muted-foreground">
+            {APP_NAME} is free and doesn&apos;t track you for ads. If it helped plan your trip, you can chip in towards running it. Tips
+            are optional, go through {support.via}, and don&apos;t change what you get.
+          </p>
+          <Button asChild variant="outline" className="h-11">
+            <SupportLink link={support}>Leave a tip</SupportLink>
+          </Button>
+        </Section>
+      ) : null}
+
+      <Section id="your-data" title="Your data">
+        <YourData email={user.email} ownedTrips={ownedTrips} sharedOwnedTrips={sharedOwnedTrips} />
       </Section>
 
       <SignOutButton size="lg" className="h-12 w-full text-base" />

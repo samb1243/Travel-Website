@@ -31,6 +31,9 @@ export function checkProductionSettings(env: Env): { errors: string[]; warnings:
   if (!set("NOMINATIM_USER_AGENT")) {
     warnings.push("NOMINATIM_USER_AGENT not set: place search should identify the site (name and contact URL or email).");
   }
+  if (!set("LEGAL_NAME") || !set("LEGAL_EMAIL")) {
+    warnings.push("LEGAL_NAME / LEGAL_EMAIL not set: the privacy policy and terms show a placeholder instead of who runs the site and how to contact them.");
+  }
   if (set("GOOGLE_CLIENT_ID") !== set("GOOGLE_CLIENT_SECRET")) {
     warnings.push("Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither: Google sign-in is off.");
   }
