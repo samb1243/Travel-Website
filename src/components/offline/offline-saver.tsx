@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CloudDownloadIcon, Loader2Icon, WifiOffIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { plural } from "@/lib/format";
-import { offlinePagesFor, offlineSupported, readOfflineIndex, RESAVE_AFTER_MS, saveForOffline, savedTripsFrom } from "@/lib/offline";
+import { offlinePagesFor, offlineSavingOn, offlineSupported, readOfflineIndex, RESAVE_AFTER_MS, saveForOffline, savedTripsFrom } from "@/lib/offline";
 
 type Status = { saving: boolean; trips: number; savedAt: number | null; failed: number };
 
@@ -47,6 +47,8 @@ export function OfflineSaver({ userId, trips }: { userId: string; trips: { id: s
   useEffect(() => {
     // No service worker yet (first visit, or development): nothing to show
     if (!offlineSupported() || !navigator.serviceWorker.controller) return;
+    // Switched off for this device in Settings → Trips on this device
+    if (!offlineSavingOn()) return;
     let cancelled = false;
     void (async () => {
       const index = await readStatus();

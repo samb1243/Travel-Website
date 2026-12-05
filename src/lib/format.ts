@@ -2,6 +2,7 @@
 // format in UTC to avoid showing the day before in western time zones.
 
 import { daysBetween } from "@/lib/dates";
+import { DEFAULT_DISPLAY, formatClock, type DisplayPrefs } from "@/lib/display";
 
 const LOCALE = "en-GB";
 
@@ -79,14 +80,19 @@ export function flagEmoji(countryCode: string): string {
   return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 }
 
-const clock = new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
-
 /**
  * When an item happens, in local wall-clock time:
  * "Tue 4 Feb · 18:40 → Wed 5 Feb · 07:15", "Thu 6 Feb · 09:00–13:00", "Sat 1 Feb – Tue 4 Feb"
+ * (or "6:40 pm" with 12-hour times)
  */
-export function formatItemWhen(startIso: string | null, endIso: string | null, allDay: boolean): string | null {
+export function formatItemWhen(
+  startIso: string | null,
+  endIso: string | null,
+  allDay: boolean,
+  prefs: Pick<DisplayPrefs, "hour12"> = DEFAULT_DISPLAY,
+): string | null {
   if (!startIso) return null;
+  const clock = { format: (d: Date) => formatClock(d, prefs) };
   const start = new Date(startIso);
   const end = endIso ? new Date(endIso) : null;
   const startDay = weekdayDayMonth.format(start);

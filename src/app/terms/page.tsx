@@ -38,7 +38,7 @@ export default function TermsPage() {
             Tips (&ldquo;Support {APP_NAME}&rdquo;) are optional one-off gifts towards running the site. They don&apos;t buy features or
             change how your account is treated, and are paid on the tip site, under its terms.
           </li>
-          <li>You can delete your account any time in Profile.</li>
+          <li>You can delete your account any time in Profile → Download or delete.</li>
         </ul>
       </LegalSection>
 

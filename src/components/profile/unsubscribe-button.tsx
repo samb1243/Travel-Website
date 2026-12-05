@@ -19,16 +19,16 @@ export function UnsubscribeButton({ userId, token, kind }: { userId: string; tok
   if (state === "done") {
     return (
       <p className="text-muted-foreground">
-        Done: no more {text.what}. You can switch them back on in your{" "}
-        <Link href="/profile" className="font-semibold text-foreground underline underline-offset-4">
-          profile
+        Done: no more {text.what}. You can switch them back on in{" "}
+        <Link href="/profile/emails" className="font-semibold text-foreground underline underline-offset-4">
+          Profile → Emails
         </Link>
         .
       </p>
     );
   }
   if (state === "invalid" || !userId || !token) {
-    return <p className="text-muted-foreground">This link doesn&apos;t work. Switch {text.what} off in your profile instead.</p>;
+    return <p className="text-muted-foreground">This link doesn&apos;t work. Switch {text.what} off in Profile → Emails instead.</p>;
   }
   return (
     <div className="space-y-4">

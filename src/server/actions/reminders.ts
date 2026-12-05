@@ -6,19 +6,19 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/server/session";
 import { EMAIL_SETTING, parseEmailKind, verifyUnsubscribe } from "@/server/unsubscribe";
 
-/** Profile switch: booking reminder emails on or off, for yourself. */
+/** Profile → Emails: booking reminder emails on or off, for yourself. */
 export async function setEmailReminders(on: boolean): Promise<{ ok: true }> {
   const user = await requireUser();
   await db.user.update({ where: { id: user.id }, data: { emailReminders: z.boolean().parse(on) } });
-  revalidatePath("/profile");
+  revalidatePath("/profile", "layout");
   return { ok: true };
 }
 
-/** Profile switch: the daily email of what the others changed, on or off, for yourself. */
+/** Profile → Emails: the daily email of what the others changed, on or off, for yourself. */
 export async function setActivityEmails(on: boolean): Promise<{ ok: true }> {
   const user = await requireUser();
   await db.user.update({ where: { id: user.id }, data: { activityEmails: z.boolean().parse(on) } });
-  revalidatePath("/profile");
+  revalidatePath("/profile", "layout");
   return { ok: true };
 }
 

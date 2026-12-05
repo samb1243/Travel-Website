@@ -8,6 +8,8 @@ import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { parseDateOnly } from "@/lib/dates";
 import { formatDateRange, plural } from "@/lib/format";
+import { formatDistance } from "@/lib/display";
+import { useDisplayPrefs } from "@/components/display-prefs";
 import { routeLengthKm, routePoints } from "@/lib/route-map";
 import { cn } from "@/lib/utils";
 import { useIds } from "@/lib/use-ids";
@@ -25,14 +27,13 @@ export type MapStop = {
   itemCount: number;
 };
 
-const km = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
-
 /** Opens the place in the phone's maps app (or Google Maps on a computer). */
 const mapsUrl = (lat: number, lng: number) =>
   `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
 
 export function MapView({ tripId, stops, readOnly = false }: { tripId: string; stops: MapStop[]; readOnly?: boolean }) {
   const ids = useIds();
+  const prefs = useDisplayPrefs();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { points, unlocated } = routePoints(stops);
 
@@ -80,7 +81,7 @@ export function MapView({ tripId, stops, readOnly = false }: { tripId: string; s
         {points.length > 1 ? (
           <p className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
             <RouteIcon className="size-4 shrink-0" aria-hidden />
-            About {km.format(length)} km stop to stop, as the crow flies
+            About {formatDistance(length, prefs)} stop to stop, as the crow flies
           </p>
         ) : null}
       </div>

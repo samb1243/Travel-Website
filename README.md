@@ -101,6 +101,33 @@ personal and never appear on shared pages or in copies.
 - `/dashboard`, `/profile` and `/trips/*` need a login. Everything is checked on the
   server; `src/proxy.ts` only does a fast "no cookie at all → go to login" redirect.
 
+### Profile and settings
+
+Profile is a grouped list of settings, like a phone's settings app. Each opens its own page
+under `/profile/…`; on a computer the list stays on the left (`src/components/settings/`).
+
+| Group | Settings |
+| --- | --- |
+| Your account | **Edit profile** (name, photo, home currency, passport country) · **Email and password** · **Signed-in devices** |
+| Notifications | **Emails**: reminders and group updates |
+| Privacy | **Trip privacy**: whether new trips start private, unlisted or public; show your name on shared trips, or "A Wayfold traveller" |
+| Appearance | **Light or dark** (kept on each device) · **Colours** · **Time and units**: 24- or 12-hour times, km and °C or miles and °F |
+| Your data | **Trips on this device** (what's saved for offline use, and a switch to stop saving them on a shared computer) · **Download or delete** |
+| Help and about | Support Wayfold (when `SUPPORT_URL` is set), partner links, privacy policy, terms |
+
+- **Changing your email** sends a link to the new address (printed in the terminal in
+  development); the email changes only once it's opened, and the old address is told. An
+  address that already has an account gets nothing, and the page says the same either way.
+- **Signed-in devices** names each login from its browser ("Chrome on Android"), and can log
+  out any other one, or all of them. Session tokens never leave the server.
+- **Your name on shared trips:** off hides your name and photo on public and unlisted trips,
+  Explore, saved trips and copies people make. People planning the trip with you, and family
+  links you send, still show it.
+- **Time and units** apply to itineraries, booking times, the checklist, comments, activity,
+  the map's route length, weather and printouts. The choice reaches every page with the
+  colours (`src/components/user-colors.tsx`) and is kept in the browser, so the next page
+  shows it from the start (`src/components/display-prefs.tsx`).
+
 ### Google login (optional)
 
 The "Continue with Google" button only appears when both Google variables are set.
@@ -265,7 +292,7 @@ and country).
 
 ### Support Wayfold (tips)
 
-An optional tip link (`src/lib/support.ts`), shown in the footer and on Profile once
+An optional tip link (`src/lib/support.ts`), shown in the footer and under Profile → Help and about once
 `SUPPORT_URL` is set to your own Ko-fi, Buy Me a Coffee, Stripe payment link or similar
 (`https://` only). Tips are voluntary and unlock nothing; payment happens on that site, so
 Wayfold never handles card details. Hidden until set.
@@ -485,7 +512,8 @@ open with no signal (read-only).
   header says you're offline, or which saved copy you're looking at. Tabs and links between
   saved pages work. Anything not saved shows a "You're offline" page listing what is.
   Changes (ticking things off, editing) need a connection. Map tiles need a connection too.
-- **Privacy:** copies stay on the device, in the browser's own storage. **Logging out deletes
+- **Privacy:** copies stay on the device, in the browser's own storage. Profile → Trips on
+  this device lists them, removes them, or stops saving them on that device. **Logging out deletes
   them**, and if someone else logs in on the same device, the previous person's copies are
   deleted first. Only pages you can already see are saved; the offline page itself is saved
   signed out, so it holds nothing personal.
@@ -592,7 +620,7 @@ private trips") are enforced, and where.
 
 **Permissions: users can only edit their own trips**
 - Every server action is a public HTTP endpoint, so each one checks the caller itself before
-  touching data, whatever the UI sends (`src/server/actions/*`). There are 54, and nothing else
+  touching data, whatever the UI sends (`src/server/actions/*`). There are 60, and nothing else
   is exported from those files (anything exported from a `"use server"` file becomes callable).
 - Access checks live in one place, `src/server/permissions.ts`: `requireTripEditor`,
   `requireStopEditor` and `requireItemEditor` allow the owner and members; `requireTripOwner`
@@ -700,8 +728,11 @@ production build:
   on the device and is sent when the connection comes back.
 - **Activity and comments:** Sophie sees Lukas's comment as new in Activity, then replies on the
   booking.
-- **Unique ids:** moving from "New trip" through a trip's tabs to Profile never leaves two
-  elements with the same id, and the booking form's labels point at its own fields.
+- **Unique ids:** moving from "New trip" through a trip's tabs to Profile and its settings pages
+  never leaves two elements with the same id, and the booking form's labels point at its own fields.
+- **Settings:** the grouped list; 12-hour times and miles show on a public trip; new trips start
+  unlisted with the owner's name hidden from visitors; logging out another device; asking to
+  change your email.
 - **Offline:** after visiting My trips, an upcoming trip opens with the connection off.
 
 ```powershell
@@ -758,8 +789,8 @@ Checked against a common legal checklist for web apps (December 2026):
 | Subprocessors published | `/privacy#subprocessors`, from `SUBPROCESSORS` in `src/lib/legal.ts` (keep it in step with the code) |
 | Terms, with capped liability | `/terms`: liability capped at £100 except where the law forbids, no uptime promise |
 | Tick box to accept the terms | Sign-up form, checked again on the server (`hooks` in `src/lib/auth.ts`); `User.termsAcceptedAt` records when. Google sign-up: a notice beside the button |
-| Data export | Profile → Your data → **Download your data** (`GET /api/account/export`, `src/server/account-export.ts`): one JSON file, your own data only |
-| Account deletion | Profile → Your data → **Delete account** (`deleteAccount`): type your email to confirm |
+| Data export | Profile → Download or delete → **Download your data** (`GET /api/account/export`, `src/server/account-export.ts`): one JSON file, your own data only |
+| Account deletion | Profile → Download or delete → **Delete account** (`deleteAccount`): type your email to confirm |
 | Cookie banner with Reject | Not needed: one essential login cookie, no analytics, ads or trackers. If you ever add any, they need a banner with Reject first |
 | No trackers before consent | None at all |
 | Unsubscribe in emails | Reminders and group updates: a link plus one-click `List-Unsubscribe` headers |

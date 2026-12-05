@@ -7,7 +7,7 @@ import { siteUrl } from "@/server/unsubscribe";
 
 /**
  * GET /api/account/export: downloads everything we hold about the signed-in
- * person as one JSON file (Profile → Your data). Their own data only.
+ * person as one JSON file (Profile → Download or delete). Their own data only.
  */
 export async function GET() {
   await connection();

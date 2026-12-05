@@ -6,6 +6,7 @@
 // asks for the "Weather data by Open-Meteo.com" credit shown with it.
 
 import { addDays, parseDateOnly, toDateOnly } from "@/lib/dates";
+import { formatTemp } from "@/lib/display";
 
 export const WEATHER_CREDIT = { label: "Weather data by Open-Meteo.com", href: "https://open-meteo.com/" };
 
@@ -135,4 +136,5 @@ export function rainyShareText(share: number): string {
   return `rain on about ${days} in 10 days`;
 }
 
-export const temp = (c: number) => `${Math.round(c)}°`;
+/** "14°" from °C; with imperial: true, in °F */
+export const temp = (c: number, prefs?: { imperial: boolean }) => formatTemp(c, prefs);

@@ -12,6 +12,8 @@ import { Tappable } from "@/components/tappable";
 import { Button } from "@/components/ui/button";
 import { parseDateOnly } from "@/lib/dates";
 import { formatDate, formatItemWhen } from "@/lib/format";
+import { formatHhmm } from "@/lib/display";
+import { useDisplayPrefs } from "@/components/display-prefs";
 import { CATEGORY_META, LINK_KIND_META, linkButtonLabel } from "@/lib/item-categories";
 import { buildItinerary, MAX_DAYS, type DayEntry, type ItineraryDay, type Night } from "@/lib/itinerary";
 import { STATUS_META } from "@/lib/status";
@@ -297,13 +299,16 @@ function Entry({
   onEdit?: () => void;
 }) {
   const { item, kind, time } = entry;
+  const prefs = useDisplayPrefs();
+  // "6:40 pm" stacks as "6:40" over a small "pm", to fit the time column
+  const [clock, ampm] = time ? formatHhmm(time, prefs).split(" ") : [null, null];
   const meta = CATEGORY_META[item.category];
   const status = item.status ? STATUS_META[item.status] : null;
   const kindLabel = kind === "start" ? meta.labels.start : kind === "end" ? meta.labels.end : null;
   const route = item.fromPlace && item.toPlace ? `${item.fromPlace} → ${item.toPlace}` : null;
   // A single entry that spans days (rail pass) shows its full range.
   const range = kind === "single" && item.endAt && item.endAt.slice(0, 10) !== item.startAt?.slice(0, 10)
-    ? formatItemWhen(item.startAt, item.endAt, item.allDay)
+    ? formatItemWhen(item.startAt, item.endAt, item.allDay, prefs)
     : null;
   const details = [kindLabel, route && route !== item.title ? route : null, range, item.provider].filter(Boolean).join(" · ");
   const showExtras =
@@ -313,7 +318,16 @@ function Entry({
   return (
     <li className="flex gap-3">
       <span className="w-12 shrink-0 pt-3 text-right text-sm font-medium tabular-nums text-muted-foreground">
-        {time ?? (item.allDay && item.category === "ACTIVITY" ? "All day" : "")}
+        {clock ? (
+          <>
+            {clock}
+            {ampm ? <span className="block text-xs">{ampm}</span> : null}
+          </>
+        ) : item.allDay && item.category === "ACTIVITY" ? (
+          "All day"
+        ) : (
+          ""
+        )}
       </span>
       <div
         className={cn(

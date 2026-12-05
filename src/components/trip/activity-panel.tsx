@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { describeActivity } from "@/lib/activity";
 import { addDays, parseDateOnly, toDateOnly } from "@/lib/dates";
 import { formatDate } from "@/lib/format";
+import { formatLocalTime } from "@/lib/display";
+import { useDisplayPrefs } from "@/components/display-prefs";
 import { openActivity } from "@/server/actions/activity";
 import type { ActivityRow } from "@/server/activity";
 
@@ -16,6 +18,7 @@ import type { ActivityRow } from "@/server/activity";
  */
 export function ActivityPanel({ tripId, viewerId, unseen }: { tripId: string; viewerId: string; unseen: number }) {
   const [open, setOpen] = useState(false);
+  const prefs = useDisplayPrefs();
   const [events, setEvents] = useState<ActivityRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [, start] = useTransition();
@@ -75,8 +78,8 @@ export function ActivityPanel({ tripId, viewerId, unseen }: { tripId: string; vi
                     const who = e.actorId === viewerId ? "You" : (e.actorName?.split(" ")[0] ?? "Someone");
                     return (
                       <li key={e.id} className="flex gap-3 text-sm">
-                        <time dateTime={e.createdAt} className="w-11 shrink-0 pt-0.5 text-xs text-muted-foreground tabular-nums">
-                          {new Date(e.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}
+                        <time dateTime={e.createdAt} className="min-w-11 shrink-0 pt-0.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                          {formatLocalTime(new Date(e.createdAt), prefs)}
                         </time>
                         <p className="min-w-0 break-words">
                           <span className="font-semibold">{who}</span> {before}

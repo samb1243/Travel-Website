@@ -41,6 +41,12 @@ test("ids stay unique while moving around the app", async ({ page }) => {
     expect(await duplicateIds(page), `after opening ${tab}`).toEqual([]);
   }
   await page.getByRole("link", { name: "Profile" }).click();
-  await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Profile" })).toBeVisible();
   expect(await duplicateIds(page), "after Profile").toEqual([]);
+  for (const setting of ["Edit profile", "Email and password", "Trip privacy", "Time and units"]) {
+    await page.getByRole("link", { name: "Profile", exact: true }).first().click();
+    await page.getByRole("link", { name: new RegExp(`^${setting}`) }).first().click();
+    await expect(page.getByRole("heading", { level: 1, name: setting })).toBeVisible();
+    expect(await duplicateIds(page), `after ${setting}`).toEqual([]);
+  }
 });

@@ -11,7 +11,7 @@ const TAB_LABEL: Record<string, string> = { "": "Overview", "/itinerary": "Itine
  * The trips saved on this device. Plain links (not client-side navigation),
  * so each opens as a full page that the service worker can serve offline.
  */
-export function SavedTripsList() {
+export function SavedTripsList({ variant = "offline" }: { variant?: "offline" | "settings" }) {
   const [index, setIndex] = useState<OfflineIndex | null | undefined>(undefined);
   useEffect(() => {
     void readOfflineIndex().then(setIndex);
@@ -24,8 +24,9 @@ export function SavedTripsList() {
     <div className="space-y-4">
       {trips.length === 0 ? (
         <p className="rounded-2xl border bg-card p-4 text-sm text-muted-foreground">
-          No trips saved on this device yet. Next time you&apos;re online, open My trips and your current and upcoming trips
-          are saved automatically.
+          {variant === "settings"
+            ? "No trips saved on this device. Open My trips and your current and upcoming trips are saved here."
+            : "No trips saved on this device yet. Next time you're online, open My trips and your current and upcoming trips are saved automatically."}
         </p>
       ) : (
         <ul className="space-y-3">
@@ -52,14 +53,16 @@ export function SavedTripsList() {
           ))}
         </ul>
       )}
-      {index?.pages["/dashboard"] ? (
+      {variant === "settings" ? null : index?.pages["/dashboard"] ? (
         <a href="/dashboard" className="inline-block text-sm font-semibold underline-offset-4 hover:underline">
           Open My trips
         </a>
       ) : null}
-      <Button type="button" variant="outline" className="h-11" onClick={() => location.reload()}>
-        <RefreshCwIcon aria-hidden /> Try again
-      </Button>
+      {variant === "settings" ? null : (
+        <Button type="button" variant="outline" className="h-11" onClick={() => location.reload()}>
+          <RefreshCwIcon aria-hidden /> Try again
+        </Button>
+      )}
     </div>
   );
 }

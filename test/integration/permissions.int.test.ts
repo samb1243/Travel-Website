@@ -22,6 +22,14 @@ import { setActivityEmails, setEmailReminders } from "@/server/actions/reminders
 import { saveCountryEntry, setPassportCountry } from "@/server/actions/entry";
 import { getFamilyLink, resetFamilyLink, turnOffFamilyLink } from "@/server/actions/family";
 import { deleteAccount } from "@/server/actions/account";
+import {
+  requestEmailChange,
+  saveDisplayPrefs,
+  setDefaultVisibility,
+  setShowNamePublicly,
+  signOutDevice,
+  signOutOtherDevices,
+} from "@/server/actions/settings";
 import { openActivity } from "@/server/actions/activity";
 import { addComment, deleteComment, loadComments } from "@/server/actions/comments";
 import { addExpense, deleteExpense, updateExpense } from "@/server/actions/spending";
@@ -237,6 +245,12 @@ describe("signed out", () => {
     ["loadComments", () => loadComments(fixture.item.id)],
     ["addComment", () => addComment(fixture.item.id, "Hello")],
     ["deleteComment", () => deleteComment("any-id")],
+    ["setDefaultVisibility", () => setDefaultVisibility("PUBLIC")],
+    ["setShowNamePublicly", () => setShowNamePublicly(false)],
+    ["saveDisplayPrefs", () => saveDisplayPrefs({ hour12: true, imperial: true })],
+    ["signOutDevice", () => signOutDevice("any-id")],
+    ["signOutOtherDevices", () => signOutOtherDevices()],
+    ["requestEmailChange", () => requestEmailChange("new@example.com")],
   ];
 
   for (const [name, attempt] of attempts) {

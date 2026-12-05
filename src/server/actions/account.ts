@@ -9,7 +9,7 @@ import { requireUser } from "@/server/session";
 export type DeleteAccountResult = { ok: true } | { ok: false; message: string };
 
 /**
- * Deletes the signed-in person's account for good (Profile → Your data). They
+ * Deletes the signed-in person's account for good (Profile → Download or delete). They
  * confirm by typing their email address. Trips they own go with it, including
  * for the people they plan with; their comments are deleted; bookings and
  * spending they added to other people's trips stay, no longer linked to them

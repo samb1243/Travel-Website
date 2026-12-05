@@ -3,6 +3,8 @@
 import { Suspense, use } from "react";
 import { describeWeather, rainyShareText, summariseForecast, temp, WEATHER_CREDIT, type StopWeather } from "@/lib/weather";
 import { cn } from "@/lib/utils";
+import { tempUnit } from "@/lib/display";
+import { useDisplayPrefs } from "@/components/display-prefs";
 
 /** Weather per stop id, still loading: pages pass the promise down so they never wait for it */
 export type WeatherPromise = Promise<Record<string, StopWeather>>;
@@ -18,6 +20,8 @@ export function StopWeatherLine({ weather, stopId, className }: { weather: Weath
 }
 
 function StopWeatherInner({ weather, stopId, className }: { weather: WeatherPromise; stopId: string; className?: string }) {
+  const prefs = useDisplayPrefs();
+  const unit = tempUnit(prefs);
   const w = use(weather)[stopId];
   if (!w) return null;
   const f = summariseForecast(w.forecast);
@@ -25,7 +29,7 @@ function StopWeatherInner({ weather, stopId, className }: { weather: WeatherProm
     const sky = describeWeather(f.code);
     return (
       <p className={cn("text-sm", className)}>
-        <span aria-hidden>{sky.emoji}</span> {temp(f.min)}–{temp(f.max)}C {sky.label.toLowerCase()}
+        <span aria-hidden>{sky.emoji}</span> {temp(f.min, prefs)}–{temp(f.max, prefs)}{unit} {sky.label.toLowerCase()}
         <span className="text-muted-foreground">
           {" "}
           · forecast{f.rainyDays ? `, ${f.rainyDays === 1 ? "1 rainy day" : `${f.rainyDays} rainy days`}` : ""}
@@ -37,7 +41,7 @@ function StopWeatherInner({ weather, stopId, className }: { weather: WeatherProm
     const sky = describeWeather(w.typical.code);
     return (
       <p className={cn("text-sm", className)}>
-        <span aria-hidden>{sky.emoji}</span> Usually {temp(w.typical.min)}–{temp(w.typical.max)}C
+        <span aria-hidden>{sky.emoji}</span> Usually {temp(w.typical.min, prefs)}–{temp(w.typical.max, prefs)}{unit}
         <span className="text-muted-foreground">, {rainyShareText(w.typical.rainyShare)}</span>
       </p>
     );
@@ -56,13 +60,15 @@ export function DayWeatherLine({ weather, stopId, date }: { weather: WeatherProm
 }
 
 function DayWeatherInner({ weather, stopId, date }: { weather: WeatherPromise; stopId: string; date: string }) {
+  const prefs = useDisplayPrefs();
+  const unit = tempUnit(prefs);
   const w = use(weather)[stopId];
   const day = w?.forecast.find((d) => d.date === date);
   if (day) {
     const sky = describeWeather(day.code);
     return (
       <p className="text-sm">
-        <span aria-hidden>{sky.emoji}</span> {sky.label}, {temp(day.max)} / {temp(day.min)}C
+        <span aria-hidden>{sky.emoji}</span> {sky.label}, {temp(day.max, prefs)} / {temp(day.min, prefs)}{unit}
         {day.rainChance !== null && day.rainChance >= 20 ? <span className="text-muted-foreground"> · {day.rainChance}% chance of rain</span> : null}
       </p>
     );
@@ -70,7 +76,7 @@ function DayWeatherInner({ weather, stopId, date }: { weather: WeatherPromise; s
   if (w?.typical) {
     return (
       <p className="text-sm text-muted-foreground">
-        <span aria-hidden>{describeWeather(w.typical.code).emoji}</span> Usually {temp(w.typical.max)} / {temp(w.typical.min)}C this time of year
+        <span aria-hidden>{describeWeather(w.typical.code).emoji}</span> Usually {temp(w.typical.max, prefs)} / {temp(w.typical.min, prefs)}{unit} this time of year
       </p>
     );
   }

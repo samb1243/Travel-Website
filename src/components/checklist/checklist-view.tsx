@@ -39,6 +39,7 @@ import {
   type PaymentGroup,
 } from "@/lib/checklist";
 import { formatDate, formatItemWhen, plural } from "@/lib/format";
+import { useDisplayPrefs } from "@/components/display-prefs";
 import { parseDateOnly } from "@/lib/dates";
 import { linkButtonLabel } from "@/lib/item-categories";
 import { showPartnerLink, type PartnerLink } from "@/lib/partners";
@@ -350,7 +351,7 @@ function ChecklistRow({
   const pay = effectivePayment(item);
   const done = view === "payment" ? pay === "PAID" : !isOpen(item.status) && item.status !== null;
   const accent = view === "payment" ? (pay ? PAYMENT_META[pay].border : "border-l-muted") : (status?.border ?? "border-l-muted");
-  const when = formatItemWhen(item.startAt, item.endAt, item.allDay);
+  const when = formatItemWhen(item.startAt, item.endAt, item.allDay, useDisplayPrefs());
   const flag = view === "booking" && urgency ? urgencyLabel(urgency, daysUntil, purchase ? "Buy" : "Book") : null;
   const flagStyle = view === "booking" && urgency && urgency in URGENCY_STYLE ? URGENCY_STYLE[urgency as keyof typeof URGENCY_STYLE] : null;
   const bookingLink = isOpen(item.status) ? item.links.find((l) => l.kind === "BOOKING") : undefined;

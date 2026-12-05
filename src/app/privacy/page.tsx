@@ -47,7 +47,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Signing in:</strong> for each device you&apos;re logged in on, the time, IP address and browser, so you stay logged in
-            and we can stop misuse. Counts of recent attempts, to limit password guessing.
+            and we can stop misuse (you can see and log out these devices in Profile → Signed-in devices). Counts of recent attempts, to
+            limit password guessing.
           </li>
           <li>
             <strong>Emails sent:</strong> which reminders and updates went out, so none is sent twice.
@@ -67,7 +68,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Reminders and group updates</strong> (our legitimate interest in a useful service; switch them off any time in Profile
-            or from any email).
+            → Emails or from any email).
           </li>
           <li>
             <strong>Keeping the site safe</strong> (legitimate interest): rate limits, sign-in records, short-lived server logs.
@@ -81,6 +82,10 @@ export default function PrivacyPage() {
           <li>
             Public and unlisted trips, and family links: the trip&apos;s route and bookings, but never confirmation numbers, private notes,
             documents, spending, comments or your email address.
+          </li>
+          <li>
+            Public and unlisted trips show your name and profile photo as the person who made them, unless you turn that off in Profile →
+            Trip privacy (then you&apos;re &ldquo;A {APP_NAME} traveller&rdquo;).
           </li>
           <li>Other planners on a trip see what you add to it, and your name.</li>
         </ul>
@@ -164,18 +169,19 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>Download your data:</strong>{" "}
-            <Link href="/profile#your-data" className={linkClass}>
-              Profile → Your data
+            <Link href="/profile/data" className={linkClass}>
+              Profile → Download or delete
             </Link>{" "}
             gives you everything in one file.
           </li>
           <li>
-            <strong>Delete your account:</strong> also in Profile → Your data, any time. Trips you own are deleted with it, including for
+            <strong>Delete your account:</strong> also in Profile → Download or delete, any time. Trips you own are deleted with it, including for
             people you plan with; you&apos;re removed from other people&apos;s trips, and your comments are deleted. Bookings and spending
             you added to their trips stay with the trip, no longer linked to you.
           </li>
           <li>
-            <strong>Correct your details:</strong> in Profile. <strong>Stop emails:</strong> in Profile, or the link in any email.
+            <strong>Correct your details:</strong> in Profile → Edit profile, and Email and password. <strong>Stop emails:</strong> in
+            Profile → Emails, or the link in any email.
           </li>
           <li>
             You can also ask us for a copy of your data, to correct or delete it, or object to how we use it, by writing to us. You can

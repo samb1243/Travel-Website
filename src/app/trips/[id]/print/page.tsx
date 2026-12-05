@@ -6,6 +6,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { summariseBudget } from "@/lib/budget";
 import { parseDateOnly, toDateOnly } from "@/lib/dates";
 import { formatDate, formatDateRange, formatItemWhen, plural } from "@/lib/format";
+import { getDisplayPrefs } from "@/server/prefs";
+import { formatHhmm, type DisplayPrefs } from "@/lib/display";
 import { CATEGORY_META } from "@/lib/item-categories";
 import { buildItinerary, type DayEntry } from "@/lib/itinerary";
 import { formatMoney, itemPriceParts } from "@/lib/money";
@@ -38,7 +40,7 @@ const hostOf = (url: string) => {
 
 async function PrintableTrip({ params, searchParams }: Pick<PageProps<"/trips/[id]/print">, "params" | "searchParams">) {
   const { trip, user } = await loadEditorTrip(params, "/print");
-  const [data, query] = await Promise.all([getTripBuilderData(trip.id, user.id), searchParams]);
+  const [data, query, display] = await Promise.all([getTripBuilderData(trip.id, user.id), searchParams, getDisplayPrefs()]);
   if (!data) notFound();
   const showPrivate = query.private !== "0";
 
@@ -124,7 +126,7 @@ async function PrintableTrip({ params, searchParams }: Pick<PageProps<"/trips/[i
                 {day.entries.length ? (
                   <ul className="space-y-1.5">
                     {day.entries.map((e) => (
-                      <PrintEntry key={`${e.item.id}-${e.kind}`} entry={e} currency={trip.currency} showPrivate={showPrivate} />
+                      <PrintEntry key={`${e.item.id}-${e.kind}`} entry={e} currency={trip.currency} showPrivate={showPrivate} display={display} />
                     ))}
                   </ul>
                 ) : (
@@ -151,7 +153,7 @@ async function PrintableTrip({ params, searchParams }: Pick<PageProps<"/trips/[i
                 <h3 className="text-sm font-bold">{g.stopName ?? "Whole trip"}</h3>
                 <ul className="space-y-1.5">
                   {g.items.map((item) => (
-                    <PrintEntry key={item.id} entry={{ item, kind: "single", time: null }} currency={trip.currency} showPrivate={showPrivate} />
+                    <PrintEntry key={item.id} entry={{ item, kind: "single", time: null }} currency={trip.currency} showPrivate={showPrivate} display={display} />
                   ))}
                 </ul>
               </div>
@@ -168,7 +170,7 @@ async function PrintableTrip({ params, searchParams }: Pick<PageProps<"/trips/[i
                   <span aria-hidden>☐</span>
                   <span className="flex-1">
                     <span className="font-semibold">{i.title}</span>
-                    {i.startAt ? <span className="text-[#4a5a55]"> · {formatItemWhen(i.startAt, i.endAt, i.allDay)}</span> : null}
+                    {i.startAt ? <span className="text-[#4a5a55]"> · {formatItemWhen(i.startAt, i.endAt, i.allDay, display)}</span> : null}
                   </span>
                   <PrintPrice item={i} currency={trip.currency} />
                 </li>
@@ -194,7 +196,17 @@ async function PrintableTrip({ params, searchParams }: Pick<PageProps<"/trips/[i
   );
 }
 
-function PrintEntry({ entry, currency, showPrivate }: { entry: DayEntry<BuilderItem>; currency: string; showPrivate: boolean }) {
+function PrintEntry({
+  entry,
+  currency,
+  showPrivate,
+  display,
+}: {
+  entry: DayEntry<BuilderItem>;
+  currency: string;
+  showPrivate: boolean;
+  display: DisplayPrefs;
+}) {
   const { item, kind, time } = entry;
   const meta = CATEGORY_META[item.category];
   const kindLabel = kind === "start" ? meta.labels.start : kind === "end" ? meta.labels.end : meta.label;
@@ -202,8 +214,8 @@ function PrintEntry({ entry, currency, showPrivate }: { entry: DayEntry<BuilderI
   const details = [route && route !== item.title ? route : null, item.provider, item.address].filter(Boolean).join(" · ");
 
   return (
-    <li className="grid grid-cols-[3.25rem_1fr_auto] gap-x-3 text-sm">
-      <span className="font-bold tabular-nums">{time ?? ""}</span>
+    <li className={`grid ${display.hour12 ? "grid-cols-[4.25rem_1fr_auto]" : "grid-cols-[3.25rem_1fr_auto]"} gap-x-3 text-sm`}>
+      <span className="font-bold tabular-nums">{time ? formatHhmm(time, display) : ""}</span>
       <span>
         <span className="font-semibold">{item.title}</span>{" "}
         <span className="text-[#4a5a55]">({kindLabel.toLowerCase()})</span>

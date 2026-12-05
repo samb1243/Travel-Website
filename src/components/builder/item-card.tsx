@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ArrowRightIcon, CheckIcon, CopyIcon, LockIcon, MessageSquareIcon } from "lucide-react";
 import { LINK_KIND_META, linkButtonLabel } from "@/lib/item-categories";
 import { formatItemWhen, plural } from "@/lib/format";
+import { useDisplayPrefs } from "@/components/display-prefs";
 import { mapLinksFor } from "@/lib/map-links";
 import { ItemPhoto } from "@/components/builder/item-photo";
 import { DocumentChip } from "@/components/builder/documents-field";
@@ -31,7 +32,7 @@ export function ItemCard({
   showStatus?: boolean;
 }) {
   const status = item.status ? STATUS_META[item.status] : null;
-  const when = formatItemWhen(item.startAt, item.endAt, item.allDay);
+  const when = formatItemWhen(item.startAt, item.endAt, item.allDay, useDisplayPrefs());
   const showRoute = item.fromPlace && item.toPlace && item.title !== `${item.fromPlace} → ${item.toPlace}`;
 
   return (

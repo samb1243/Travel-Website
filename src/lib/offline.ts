@@ -79,10 +79,35 @@ export function saveForOffline(user: string, pages: OfflinePage[]) {
 export async function clearOffline() {
   // Spending waiting to be sent belongs to this account too
   clearSpendQueue();
+  await clearSavedTrips();
+}
+
+/** Removes the trips saved on this device, keeping any spending still waiting to be sent */
+export async function clearSavedTrips() {
   if (!offlineSupported()) return;
   // Straight from the page too, in case the service worker isn't running
   await Promise.all([caches.delete(PAGES_CACHE), caches.delete(IMAGES_CACHE), caches.delete(DOCS_CACHE)]).catch(() => {});
   await ask({ type: "clear" }, 5_000).catch(() => null);
+}
+
+const SAVING_KEY = "offline-saving";
+
+/** Settings → Trips on this device: whether My trips saves trips here (on unless switched off on this device) */
+export function offlineSavingOn(): boolean {
+  try {
+    return localStorage.getItem(SAVING_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+export function setOfflineSaving(on: boolean) {
+  try {
+    if (on) localStorage.removeItem(SAVING_KEY);
+    else localStorage.setItem(SAVING_KEY, "off");
+  } catch {
+    // Storage blocked: nothing is kept between visits anyway
+  }
 }
 
 export async function readOfflineIndex(): Promise<OfflineIndex | null> {

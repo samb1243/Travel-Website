@@ -51,7 +51,27 @@ export const auth = betterAuth({
     accountLinking: { enabled: true, trustedProviders: ["google"] },
   },
 
+  // Changing your email (Settings → Email and password) sends a link to the
+  // new address; it changes only once that's opened. Nothing else here sends
+  // verification emails, so the generic "send one again" endpoint is off.
+  emailVerification: {
+    expiresIn: 60 * 60,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail({
+        to: user.email,
+        subject: `Confirm your new ${APP_NAME} email address`,
+        text: `Hi ${user.name},
+
+To use this address for your ${APP_NAME} account, open this link (valid for 1 hour):
+${url}
+
+If you didn't ask for this, ignore this email: nothing changes.`,
+      });
+    },
+  },
+
   user: {
+    changeEmail: { enabled: true },
     additionalFields: {
       // Changed only through our own validated profile action.
       homeCurrency: { type: "string", required: false, defaultValue: "EUR", input: false },
@@ -73,7 +93,7 @@ export const auth = betterAuth({
 
   // Profile changes go through our own validated action (src/server/actions/profile.ts),
   // so Better Auth's generic "update user" endpoint is switched off.
-  disabledPaths: ["/update-user"],
+  disabledPaths: ["/update-user", "/send-verification-email"],
 
   // Signing up with email needs the "I agree to the terms and privacy policy"
   // box ticked, checked here as well as in the form.

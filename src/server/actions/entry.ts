@@ -47,13 +47,13 @@ export async function saveCountryEntry(
   return { ok: true };
 }
 
-/** Profile, and the entry view: the passport you travel on (null = not saying) */
+/** Profile → Edit profile, and the entry view: the passport you travel on (null = not saying) */
 export async function setPassportCountry(code: string | null): Promise<{ ok: true } | { ok: false; message: string }> {
   const user = await requireUser();
   const parsed = code === null || code === "" ? { success: true as const, data: null } : country.safeParse(code);
   if (!parsed.success) return { ok: false, message: "Pick a country." };
   await db.user.update({ where: { id: user.id }, data: { passportCountry: parsed.data } });
-  revalidatePath("/profile");
+  revalidatePath("/profile", "layout");
   revalidatePath("/trips", "layout");
   return { ok: true };
 }

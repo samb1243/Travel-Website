@@ -7,12 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/format";
+import { formatLocalTime } from "@/lib/display";
+import { useDisplayPrefs } from "@/components/display-prefs";
 import { useIds } from "@/lib/use-ids";
 import { addComment, deleteComment, loadComments, type CommentRow } from "@/server/actions/comments";
 
 /** Comments on a booking, under its form, on trips planned together */
 export function ItemComments({ itemId, viewerId }: { itemId: string; viewerId: string }) {
   const ids = useIds();
+  const prefs = useDisplayPrefs();
   const [comments, setComments] = useState<CommentRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [text, setText] = useState("");
@@ -61,7 +64,7 @@ export function ItemComments({ itemId, viewerId }: { itemId: string; viewerId: s
 
   const when = (iso: string) => {
     const d = new Date(iso);
-    return `${formatDate(d)}, ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+    return `${formatDate(d)}, ${formatLocalTime(d, prefs)}`;
   };
 
   return (

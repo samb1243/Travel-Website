@@ -2,9 +2,8 @@
 
 import { useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 import { setActivityEmails, setEmailReminders } from "@/server/actions/reminders";
-import { useIds } from "@/lib/use-ids";
+import { SettingSwitch } from "@/components/settings/setting-switch";
 
 const KINDS = {
   reminders: {
@@ -19,16 +18,14 @@ const KINDS = {
   },
 } as const;
 
-/** Profile: one kind of email on or off. Saves as soon as it's switched. */
+/** Settings → Emails: one kind of email on or off. Saves as soon as it's switched. */
 export function EmailSwitch({ kind, on }: { kind: keyof typeof KINDS; on: boolean }) {
-  const ids = useIds();
   const meta = KINDS[kind];
   const [shown, setShown] = useOptimistic(on);
   const [, start] = useTransition();
 
-  const toggle = () =>
+  const toggle = (next: boolean) =>
     start(async () => {
-      const next = !shown;
       setShown(next);
       try {
         await meta.save(next);
@@ -38,36 +35,5 @@ export function EmailSwitch({ kind, on }: { kind: keyof typeof KINDS; on: boolea
       }
     });
 
-  return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="space-y-1">
-        <p id={ids("label")} className="font-semibold">
-          {meta.label}
-        </p>
-        <p id={ids("hint")} className="text-sm text-muted-foreground">
-          {meta.hint}
-        </p>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={shown}
-        aria-labelledby={ids("label")}
-        aria-describedby={ids("hint")}
-        onClick={toggle}
-        className={cn(
-          "relative mt-0.5 inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 border-transparent transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-          shown ? "bg-primary" : "bg-input",
-        )}
-      >
-        <span
-          aria-hidden
-          className={cn(
-            "inline-block size-7 rounded-full bg-background shadow transition-transform",
-            shown ? "translate-x-6" : "translate-x-0",
-          )}
-        />
-      </button>
-    </div>
-  );
+  return <SettingSwitch label={meta.label} hint={meta.hint} checked={shown} onChange={toggle} />;
 }

@@ -29,10 +29,11 @@ vi.mock("next/server", async (importOriginal) => ({
 // The signed-in user is whoever the test says (see signInAs in helpers.ts).
 vi.mock("@/server/session", async () => {
   const { RedirectError } = await import("./errors");
-  const state = globalThis as unknown as { __testUser?: unknown };
+  const state = globalThis as unknown as { __testUser?: unknown; __testSessionId?: string };
   const getCurrentUser = async () => state.__testUser ?? null;
   return {
-    getSession: async () => (state.__testUser ? { user: state.__testUser } : null),
+    // The session id is "this device" for Settings → Signed-in devices (see signInAs)
+    getSession: async () => (state.__testUser ? { user: state.__testUser, session: { id: state.__testSessionId ?? "test-session" } } : null),
     getCurrentUser,
     requireUser: async (returnTo?: string) => {
       const user = await getCurrentUser();

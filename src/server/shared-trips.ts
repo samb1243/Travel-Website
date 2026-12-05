@@ -3,7 +3,7 @@ import { cache } from "react";
 import { db } from "@/lib/db";
 import { toDateOnly } from "@/lib/dates";
 import { countryScope, PAGE_SIZE, type ExploreFilters } from "@/lib/explore";
-import { canViewTrip, stripPersonal, type CopySource } from "@/lib/sharing";
+import { authorFor, canViewTrip, stripPersonal, type CopySource } from "@/lib/sharing";
 import { APPROX_RATES, convertAmount, costInTripCurrency, type RateTable } from "@/lib/convert";
 import { getRates } from "@/server/rates";
 import type { Prisma } from "@/generated/prisma/client";
@@ -37,7 +37,7 @@ const sharedTripSelect = {
   publishedAt: true,
   copiedFromTitle: true,
   copiedFromAuthor: true,
-  owner: { select: { name: true, image: true } },
+  owner: { select: { name: true, image: true, showNamePublicly: true } },
   // Only used for the access check below; never sent to the page.
   members: { select: { userId: true } },
   stops: {
@@ -176,8 +176,8 @@ export const getSharedTrip = cache(async (slug: string, viewerId: string | null)
       totalCost: Number(trip.totalCost),
       copiedFromTitle: trip.copiedFromTitle,
       copiedFromAuthor: trip.copiedFromAuthor,
-      authorName: trip.owner.name,
-      authorImage: trip.owner.image,
+      // The owner may have chosen not to show their name to people outside the trip
+      ...authorFor(trip.owner, trip.ownerId === viewerId || trip.members.some((m) => m.userId === viewerId)),
     },
     stops,
     tripItems: items.filter((i) => i.stopId === null),
@@ -211,7 +211,7 @@ export async function getCopySource(tripId: string, viewerId: string): Promise<C
   return {
     id: trip.id,
     ownerId: trip.ownerId,
-    ownerName: trip.owner.name,
+    ownerName: authorFor(trip.owner, trip.ownerId === viewerId).authorName,
     title: trip.title,
     types: trip.types,
     description: trip.description,
@@ -309,7 +309,7 @@ export async function listPublicTrips(
         currency: true,
         totalCost: true,
         travellers: true,
-        owner: { select: { name: true } },
+        owner: { select: { name: true, showNamePublicly: true } },
         _count: { select: { stops: true, savedBy: true } },
         stops: { orderBy: { position: "asc" }, select: { name: true } },
       },
@@ -324,7 +324,7 @@ export async function listPublicTrips(
       totalCost: Number(totalCost),
       stopCount: _count.stops,
       saveCount: _count.savedBy,
-      authorName: owner.name,
+      authorName: authorFor(owner, false).authorName,
     })),
   };
 }
@@ -359,7 +359,7 @@ export async function listSavedTrips(userId: string): Promise<ExploreCard[]> {
           currency: true,
           totalCost: true,
           travellers: true,
-          owner: { select: { name: true } },
+          owner: { select: { name: true, showNamePublicly: true } },
           _count: { select: { stops: true, savedBy: true } },
           stops: { orderBy: { position: "asc" }, select: { name: true } },
         },
@@ -372,7 +372,7 @@ export async function listSavedTrips(userId: string): Promise<ExploreCard[]> {
     totalCost: Number(totalCost),
     stopCount: _count.stops,
     saveCount: _count.savedBy,
-    authorName: owner.name,
+    authorName: authorFor(owner, false).authorName,
   }));
 }
 

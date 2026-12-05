@@ -21,7 +21,7 @@ import { plural } from "@/lib/format";
 import { clearOffline } from "@/lib/offline";
 import { deleteAccount } from "@/server/actions/account";
 
-/** Profile → Your data: download everything, or delete the account for good */
+/** Profile → Download or delete: download everything, or delete the account for good */
 export function YourData({ email, ownedTrips, sharedOwnedTrips }: { email: string; ownedTrips: number; sharedOwnedTrips: number }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);

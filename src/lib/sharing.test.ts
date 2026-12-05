@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseDateOnly as d } from "@/lib/dates";
-import { canViewTrip, firstDateOf, planTripCopy, stripPersonal, type CopySource } from "./sharing";
+import { ANONYMOUS_AUTHOR, authorFor, canViewTrip, firstDateOf, planTripCopy, stripPersonal, type CopySource } from "./sharing";
 
 describe("canViewTrip", () => {
   it("lets the owner see everything and others only public or unlisted trips", () => {
@@ -215,5 +215,17 @@ describe("firstDateOf", () => {
   it("falls back to the earliest stop or item date", () => {
     expect(firstDateOf({ ...source, startDate: null })).toEqual(d("2027-02-01"));
     expect(firstDateOf({ startDate: null, stops: [], items: [] })).toBeNull();
+  });
+});
+
+describe("authorFor", () => {
+  const owner = { name: "Ana Silva", image: "https://example.com/ana.jpg" };
+  it("shows the owner's name and photo unless they turned it off", () => {
+    expect(authorFor({ ...owner, showNamePublicly: true }, false)).toEqual({ authorName: "Ana Silva", authorImage: owner.image });
+    expect(authorFor({ ...owner, showNamePublicly: false }, false)).toEqual({ authorName: ANONYMOUS_AUTHOR, authorImage: null });
+    expect(ANONYMOUS_AUTHOR).toBe("A Wayfold traveller");
+  });
+  it("always shows it to people planning the trip with them", () => {
+    expect(authorFor({ ...owner, showNamePublicly: false }, true)).toEqual({ authorName: "Ana Silva", authorImage: owner.image });
   });
 });

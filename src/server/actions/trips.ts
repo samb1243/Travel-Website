@@ -26,8 +26,17 @@ export async function createTrip(_prev: TripFormState, formData: FormData): Prom
   const limited = await checkNewTripAllowed(user.id);
   if (limited) return { message: limited };
 
+  // New trips start as the person chose in Settings → Trip privacy (private
+  // unless they said otherwise). Copies of other trips always start private.
+  const prefs = await db.user.findUniqueOrThrow({ where: { id: user.id }, select: { defaultVisibility: true } });
   const trip = await db.trip.create({
-    data: { ...parsed.data, ownerId: user.id, slug: makeTripSlug(parsed.data.title) },
+    data: {
+      ...parsed.data,
+      ownerId: user.id,
+      slug: makeTripSlug(parsed.data.title),
+      visibility: prefs.defaultVisibility,
+      ...(prefs.defaultVisibility === "PUBLIC" && { publishedAt: new Date() }),
+    },
     select: { id: true },
   });
   await refreshTripSummary(db, trip.id, (await getRates()).table);

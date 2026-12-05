@@ -4,7 +4,7 @@ import { APP_NAME } from "@/lib/brand";
 
 /**
  * Everything we hold about one person, as one JSON-ready object (Profile →
- * Your data → Download). Their account, sign-ins and settings, and every trip
+ * Download or delete). Their account, sign-ins and settings, and every trip
  * they own or plan, as they see it in the app. Left out: their password (only
  * a scrambled form is stored anyway), secret link tokens, other people's email
  * addresses and own packing lists and entry notes, and the bytes of photos and
@@ -24,6 +24,10 @@ export async function buildAccountExport(userId: string, siteUrl: string) {
       colors: true,
       emailReminders: true,
       activityEmails: true,
+      defaultVisibility: true,
+      showNamePublicly: true,
+      hour12: true,
+      imperialUnits: true,
       packingList: true,
       termsAcceptedAt: true,
       createdAt: true,
@@ -143,6 +147,8 @@ export async function buildAccountExport(userId: string, siteUrl: string) {
       passportCountry: user.passportCountry,
       colours: user.colors,
       emails: { reminders: user.emailReminders, groupUpdates: user.activityEmails },
+      tripPrivacy: { newTripsStart: user.defaultVisibility.toLowerCase(), showNameOnSharedTrips: user.showNamePublicly },
+      timeAndUnits: { times: user.hour12 ? "12-hour" : "24-hour", units: user.imperialUnits ? "miles and °F" : "km and °C" },
       savedPackingList: user.packingList,
       termsAcceptedAt: user.termsAcceptedAt,
       createdAt: user.createdAt,

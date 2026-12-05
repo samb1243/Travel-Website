@@ -117,7 +117,16 @@ model User {
   /// When they agreed to the terms of use and privacy policy (at sign-up). Null
   /// for accounts made before the tick box existed.
   termsAcceptedAt DateTime?
-  comments      ItemComment[]   @relation("CommentsWritten")
+  /// Settings → Trip privacy: who can see trips you create, to start with
+  defaultVisibility Visibility @default(PRIVATE)
+  /// Settings → Trip privacy: your name and photo on public and unlisted trips,
+  /// Explore and copies; off shows "A Wayfold traveller" instead
+  showNamePublicly Boolean @default(true)
+  /// Settings → Time and units: 12-hour times ("6:40 pm") instead of 24-hour
+  hour12 Boolean @default(false)
+  /// Settings → Time and units: miles and °F instead of km and °C
+  imperialUnits Boolean @default(false)
+  comments     ItemComment[]   @relation("CommentsWritten")
   invites     TripInvite[]
   itemsAdded  Item[]       @relation("ItemsAdded")
   itemsPaid   Item[]       @relation("ItemsPaid")

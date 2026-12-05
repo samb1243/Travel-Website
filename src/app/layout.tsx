@@ -63,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <ThemeSync />
-        {/* The person's own colour coding (Profile → Colours) */}
+        {/* The person's own colours, times and units (Settings) */}
         <Suspense fallback={null}>
           <UserColors />
         </Suspense>

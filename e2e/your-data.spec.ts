@@ -14,8 +14,10 @@ test("download your data, then delete your account", async ({ page }) => {
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
 
-  // Download
+  // Download: Profile → Download or delete
   await page.goto("/profile");
+  await page.getByRole("link", { name: "Download or delete" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Download or delete" })).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download your data" }).click();
   const file = await download;

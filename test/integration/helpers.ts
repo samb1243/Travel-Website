@@ -13,8 +13,11 @@ export const SECRET_CODE = "SECRET-CONF-7781";
 export const SECRET_NOTE = "secret: paid with card ending 4242";
 export const SECRET_LINK = "https://example.com/my-booking?token=secret-token-123";
 
-export function signInAs(user: CurrentUser | null) {
-  (globalThis as unknown as { __testUser?: CurrentUser | null }).__testUser = user;
+/** Who's signed in for the actions under test; `sessionId` is the device they're using */
+export function signInAs(user: CurrentUser | null, sessionId = "test-session") {
+  const state = globalThis as unknown as { __testUser?: CurrentUser | null; __testSessionId?: string };
+  state.__testUser = user;
+  state.__testSessionId = sessionId;
 }
 
 export async function makeUser(name: string): Promise<CurrentUser> {

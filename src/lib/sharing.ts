@@ -6,6 +6,7 @@
 // Personal details, never shown to anyone but the owner and never copied:
 //   Item.confirmationCode, Item.privateNotes, and links of kind CONFIRMATION.
 
+import { APP_NAME } from "@/lib/brand";
 import { addDays, daysBetween } from "@/lib/dates";
 import type { ItemCategory, ItemStatus, LinkKind, PaymentStatus, TripType, Visibility } from "@/generated/prisma/enums";
 
@@ -18,6 +19,22 @@ export function canViewTrip(
 ): boolean {
   if (viewerId !== null && (trip.ownerId === viewerId || trip.memberIds?.includes(viewerId))) return true;
   return SHAREABLE.includes(trip.visibility);
+}
+
+/** Shown instead of the owner's name when they've turned "Show my name" off */
+export const ANONYMOUS_AUTHOR = `A ${APP_NAME} traveller`;
+
+/**
+ * Whose trip it is, as a viewer sees it: the owner's name and photo, unless
+ * they chose not to show them (Settings → Trip privacy) and the viewer isn't
+ * planning the trip with them.
+ */
+export function authorFor(
+  owner: { name: string; image?: string | null; showNamePublicly: boolean },
+  viewerPlansIt: boolean,
+): { authorName: string; authorImage: string | null } {
+  if (owner.showNamePublicly || viewerPlansIt) return { authorName: owner.name, authorImage: owner.image ?? null };
+  return { authorName: ANONYMOUS_AUTHOR, authorImage: null };
 }
 
 type LinkLike = { kind: LinkKind };
