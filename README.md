@@ -1,4 +1,4 @@
-# Tripster
+# Wayfold
 
 Plan and share trips: backpacking routes, multi-city trips and hikes. Keep the route, bookings,
 links and budget in one place, then publish a trip so others can copy it.
@@ -162,7 +162,7 @@ Signing in with Google using the same email as an existing password account link
   Save as). A saved file is opened in your browser, so attachments never leave your device.
 - **Built-in booking data first:** many airlines, hotels, Booking.com, rail, bus and event sites
   put the booking in the email as schema.org data (what Gmail uses for its trip cards).
-  Tripster reads flights, stays, trains, buses, ferries, car rentals, restaurants and events
+  Wayfold reads flights, stays, trains, buses, ferries, car rentals, restaurants and events
   from it. Free, and nothing leaves the server.
 - **Claude for the rest (optional):** if the email has no such data, **Read it with Claude**
   sends the email's text (nothing else about you or the trip) to Anthropic's API and gets the
@@ -263,12 +263,12 @@ and country).
   search on a partner site for its place and dates ("Find stays on Booking.com"), marked **Ad**.
   See [Partner links](#partner-links).
 
-### Support Tripster (tips)
+### Support Wayfold (tips)
 
 An optional tip link (`src/lib/support.ts`), shown in the footer and on Profile once
 `SUPPORT_URL` is set to your own Ko-fi, Buy Me a Coffee, Stripe payment link or similar
 (`https://` only). Tips are voluntary and unlock nothing; payment happens on that site, so
-Tripster never handles card details. Hidden until set.
+Wayfold never handles card details. Hidden until set.
 
 ### Partner links
 
@@ -301,7 +301,7 @@ places), for the paperwork before you go.
   Netherlands. They're the official index pages, where you pick the country, so the links
   don't break. For other passports, or none set, the card says to check your government's
   advice or the country's embassy; your own country needs nothing.
-- **Tripster never says what the rules are**: they change and depend on your passport. Each
+- **Wayfold never says what the rules are**: they change and depend on your passport. Each
   card has four checks to tick once you've looked (passport validity, visa or travel
   authorisation, vaccinations and health, arrival forms and customs) and your own notes
   (e-visa reference, where the yellow fever card is…).
@@ -471,7 +471,7 @@ a house-sitter or whoever's picking you up.
 
 ## Offline and the home screen
 
-Tripster can be added to a phone's home screen, where it opens like an app, and your trips
+Wayfold can be added to a phone's home screen, where it opens like an app, and your trips
 open with no signal (read-only).
 
 - **Add to home screen:** iPhone: Safari → Share → Add to Home Screen. Android: Chrome menu →
@@ -641,7 +641,7 @@ private trips") are enforced, and where.
   redirects only go to paths on this site (`src/lib/safe-redirect.ts`).
 - Security headers on every page (`next.config.ts`): no framing by other sites, no MIME
   sniffing, a strict referrer policy, camera/microphone/location off, HSTS on HTTPS.
-- **Content-Security-Policy:** scripts, styles and fonts only from Tripster itself, no
+- **Content-Security-Policy:** scripts, styles and fonts only from Wayfold itself, no
   fetching or posting data to other sites, no plugins or frames; images from any `https` site
   (covers, avatars and map tiles are links people choose). It isn't nonce-based on purpose:
   nonces would switch off Partial Prerendering and don't fit pages saved for offline use, so
@@ -775,7 +775,7 @@ Who runs the site comes from `LEGAL_NAME`, `LEGAL_EMAIL` and optionally `LEGAL_A
 
 ## Before going live
 
-**[DEPLOY.md](DEPLOY.md)** walks through putting Tripster online on Vercel + Neon, with Resend
+**[DEPLOY.md](DEPLOY.md)** walks through putting Wayfold online on Vercel + Neon, with Resend
 for email and MapTiler for maps: accounts to create, settings to copy, and a checklist to
 confirm it works. **[GO-LIVE-CHECKLIST.md](GO-LIVE-CHECKLIST.md)** is the short to-do list to tick
 off. What the code already does for a live site:
@@ -801,7 +801,7 @@ Still worth doing as it grows:
       Cloudflare R2) behind the same `/img/<id>` route (`src/server/uploads.ts`).
 - [ ] Pasted photo and avatar links load from other sites in viewers' browsers. Consider
       re-hosting them too if that matters.
-- [ ] Check the name "Tripster" isn't taken where you launch; other travel businesses use it.
+- [ ] Check the name "Wayfold" isn't taken where you launch (trademarks, domain, app stores).
 - [ ] Partner links: join the affiliate programmes and check their rules on how links must be
       labelled and where they may appear (see [Partner links](#partner-links)).
 

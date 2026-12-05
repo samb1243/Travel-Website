@@ -4,14 +4,14 @@ import { checkProductionSettings } from "./env-check";
 const good = {
   DATABASE_URL: "postgresql://u:p@ep-x-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require",
   BETTER_AUTH_SECRET: "q9Zt3vYp1sLk8Nf2Wm5Rb7Xc4Hd6Jg0A",
-  BETTER_AUTH_URL: "https://tripster.example.com",
+  BETTER_AUTH_URL: "https://wayfold.example.com",
   RESEND_API_KEY: "re_123",
-  EMAIL_FROM: "Tripster <hello@tripster.example.com>",
+  EMAIL_FROM: "Wayfold <hello@wayfold.example.com>",
   NEXT_PUBLIC_MAPTILER_KEY: "abcdefgh1234",
-  NOMINATIM_USER_AGENT: "Tripster (https://tripster.example.com)",
+  NOMINATIM_USER_AGENT: "Wayfold (https://wayfold.example.com)",
   CRON_SECRET: "c7Hq2Lx9Vb4Nm1Pz8Kd3Rf6Tw0Ys5Ja",
   LEGAL_NAME: "Sam Smith",
-  LEGAL_EMAIL: "privacy@tripster.example.com",
+  LEGAL_EMAIL: "privacy@wayfold.example.com",
 };
 
 describe("checkProductionSettings", () => {
@@ -30,8 +30,8 @@ describe("checkProductionSettings", () => {
   });
 
   it("rejects a site address with a path or without https", () => {
-    expect(checkProductionSettings({ ...good, BETTER_AUTH_URL: "https://tripster.example.com/" }).errors).toHaveLength(1);
-    expect(checkProductionSettings({ ...good, BETTER_AUTH_URL: "tripster.example.com" }).errors).toHaveLength(1);
+    expect(checkProductionSettings({ ...good, BETTER_AUTH_URL: "https://wayfold.example.com/" }).errors).toHaveLength(1);
+    expect(checkProductionSettings({ ...good, BETTER_AUTH_URL: "wayfold.example.com" }).errors).toHaveLength(1);
   });
 
   it("warns when the privacy policy has no one to contact", () => {

@@ -5,7 +5,7 @@
 
 import type { NewExpenseInput } from "@/lib/validation/spending";
 
-export const SPEND_QUEUE_KEY = "tripster-spend-queue";
+export const SPEND_QUEUE_KEY = "wayfold-spend-queue";
 
 export type QueuedExpense = { tripId: string; input: NewExpenseInput & { clientId: string }; queuedAt: number };
 type Stored = { userId: string; entries: QueuedExpense[] };

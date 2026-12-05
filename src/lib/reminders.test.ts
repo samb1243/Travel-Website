@@ -54,15 +54,15 @@ describe("tripEveKey", () => {
 });
 
 describe("emails", () => {
-  const base = { name: "Maya", tripTitle: "Three weeks in Thailand", tripUrl: "https://tripster.example/trips/t1", unsubscribeUrl: "https://tripster.example/unsubscribe?x" };
+  const base = { name: "Maya", tripTitle: "Three weeks in Thailand", tripUrl: "https://wayfold.example/trips/t1", unsubscribeUrl: "https://wayfold.example/unsubscribe?x" };
 
   it("lists what's still to book, with when and where, and a way to stop them", () => {
     const due = dueBookingReminders([item("a", null, "TO_BOOK", "cnx")], stops, "2027-02-02", new Set());
     const e = bookSoonEmail({ ...base, due });
     expect(e.subject).toBe("1 thing to book soon: Three weeks in Thailand");
     expect(e.text).toContain("• Item a: in 3 days (Fri 5 Feb, Chiang Mai)");
-    expect(e.text).toContain("https://tripster.example/trips/t1/checklist");
-    expect(e.text).toContain("Stop reminder emails: https://tripster.example/unsubscribe?x");
+    expect(e.text).toContain("https://wayfold.example/trips/t1/checklist");
+    expect(e.text).toContain("Stop reminder emails: https://wayfold.example/unsubscribe?x");
   });
 
   it("says when things are to buy rather than book", () => {

@@ -47,7 +47,7 @@ export const optionalMoney = zod
   .refine((v) => v === "" || /^\d{1,12}(\.\d{1,2})?$/.test(v), "Enter an amount like 45 or 45.50")
   .transform((v) => (v === "" ? null : Number(v)));
 
-/** Path of an image uploaded to Tripster (see src/app/img/[id]/route.ts) */
+/** Path of an image uploaded to Wayfold (see src/app/img/[id]/route.ts) */
 export const UPLOAD_PATH = /^\/img\/[a-z0-9]{20,40}$/;
 
 /** An image: an https:// link, or a photo uploaded here. "" = none. */

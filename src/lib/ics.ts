@@ -41,7 +41,7 @@ export type CalendarInput = {
   items: CalendarItem[];
   /** When the file was made (UTC), for DTSTAMP */
   generatedAt: Date;
-  /** Link back to the trip in Tripster */
+  /** Link back to the trip in Wayfold */
   tripUrl: string;
 };
 
@@ -124,7 +124,7 @@ const hasTime = (iso: string) => !/T00:00:00(\.000)?Z$/.test(iso);
 
 function itemEvent(item: CalendarItem, input: CalendarInput): string[] | null {
   if (!item.startAt) return null;
-  const lines = ["BEGIN:VEVENT", `UID:item-${item.id}@tripster`, `DTSTAMP:${utcStamp(input.generatedAt)}`];
+  const lines = ["BEGIN:VEVENT", `UID:item-${item.id}@wayfold`, `DTSTAMP:${utcStamp(input.generatedAt)}`];
 
   const startDate = item.startAt.slice(0, 10);
   const endDate = item.endAt ? item.endAt.slice(0, 10) : startDate;
@@ -153,7 +153,7 @@ function itemEvent(item: CalendarItem, input: CalendarInput): string[] | null {
     [item.status ? STATUS_TEXT[item.status] : null, item.payment ? PAYMENT_TEXT[item.payment] : null].filter(Boolean).join(", "),
     item.notes,
     ...item.links.map((l) => `${l.label ?? linkName(l.kind)}: ${l.url}`),
-    `Open in Tripster: ${input.tripUrl}`,
+    `Open in Wayfold: ${input.tripUrl}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -174,13 +174,13 @@ function stopEvent(stop: CalendarStop, index: number, input: CalendarInput): str
   const last = stop.departOn && stop.departOn >= stop.arriveOn ? stop.departOn : stop.arriveOn;
   return [
     "BEGIN:VEVENT",
-    `UID:stop-${stop.id}@tripster`,
+    `UID:stop-${stop.id}@wayfold`,
     `DTSTAMP:${utcStamp(input.generatedAt)}`,
     `DTSTART;VALUE=DATE:${icsDate(stop.arriveOn)}`,
     `DTEND;VALUE=DATE:${icsDate(toDateOnly(addDays(parseDateOnly(last), 1)))}`,
     `SUMMARY:${escapeText(`📍 ${stop.name} (stop ${index + 1})`)}`,
     ...(stop.country ? [`LOCATION:${escapeText(`${stop.name}, ${stop.country}`)}`] : []),
-    `DESCRIPTION:${escapeText(`Stop ${index + 1} of ${input.title}\nOpen in Tripster: ${input.tripUrl}`)}`,
+    `DESCRIPTION:${escapeText(`Stop ${index + 1} of ${input.title}\nOpen in Wayfold: ${input.tripUrl}`)}`,
     "TRANSP:TRANSPARENT", // a stop doesn't make you "busy"
     "END:VEVENT",
   ];
@@ -191,7 +191,7 @@ export function tripToIcs(input: CalendarInput): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Tripster//Trip calendar//EN",
+    "PRODID:-//Wayfold//Trip calendar//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     `X-WR-CALNAME:${escapeText(input.title)}`,

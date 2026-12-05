@@ -1,4 +1,4 @@
-// Tripster's service worker: read-only offline access to your trips.
+// Wayfold's service worker: read-only offline access to your trips.
 //
 // - Pages: network first. Your trip pages, My trips and shared trip pages are
 //   saved on this device as you open them (and in the background for your
@@ -12,11 +12,11 @@
 // Keep the names below in sync with src/lib/offline.ts (a unit test checks).
 
 const VERSION = "v1";
-const STATIC_CACHE = `tripster-static-${VERSION}`;
-const PAGES_CACHE = `tripster-pages-${VERSION}`;
-const IMAGES_CACHE = `tripster-images-${VERSION}`;
+const STATIC_CACHE = `wayfold-static-${VERSION}`;
+const PAGES_CACHE = `wayfold-pages-${VERSION}`;
+const IMAGES_CACHE = `wayfold-images-${VERSION}`;
 /** Tickets and documents on saved trips (personal: deleted with everything else at logout) */
-const DOCS_CACHE = `tripster-docs-${VERSION}`;
+const DOCS_CACHE = `wayfold-docs-${VERSION}`;
 const OFFLINE_URL = "/offline";
 const INDEX_URL = "/__offline-index";
 const MAX_PAGES = 120;
@@ -96,7 +96,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((names) => Promise.all(names.filter((n) => n.startsWith("tripster-") && !keep.includes(n)).map((n) => caches.delete(n))))
+      .then((names) => Promise.all(names.filter((n) => n.startsWith("wayfold-") && !keep.includes(n)).map((n) => caches.delete(n))))
       .then(() => self.clients.claim()),
   );
 });

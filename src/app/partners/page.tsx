@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Partner links",
-  description: "How Tripster's partner links work, and what they never do.",
+  description: "How Wayfold's partner links work, and what they never do.",
 };
 
 // What the "Ad" links on the Checklist are. Public, so it can be linked to
@@ -12,14 +12,14 @@ export default function PartnersPage() {
     <article className="mx-auto max-w-xl space-y-6">
       <div className="space-y-2">
         <h1 className="font-heading text-3xl font-extrabold tracking-tight">Partner links</h1>
-        <p className="text-lg text-muted-foreground">Tripster is free to use. Partner links are one way it pays for itself.</p>
+        <p className="text-lg text-muted-foreground">Wayfold is free to use. Partner links are one way it pays for itself.</p>
       </div>
 
       <section className="space-y-2">
         <h2 className="font-heading text-xl font-extrabold">What they are</h2>
         <p>
           On things you still have to book, the Checklist can show a search on a partner site, such as &ldquo;Find stays on
-          Booking.com&rdquo;, already filled in with the place and your dates. If you book through it, the partner may pay Tripster a
+          Booking.com&rdquo;, already filled in with the place and your dates. If you book through it, the partner may pay Wayfold a
           commission. You pay the same price as going to the site yourself.
         </p>
         <p>
@@ -36,7 +36,7 @@ export default function PartnersPage() {
           <li>Links you add yourself are never changed. Partner links show only when you haven&apos;t added a booking link of your own.</li>
           <li>They disappear once something is booked.</li>
           <li>They never appear on trips you share, on Explore, or on family links.</li>
-          <li>Partners don&apos;t pay to change what Tripster suggests or how trips are ranked.</li>
+          <li>Partners don&apos;t pay to change what Wayfold suggests or how trips are ranked.</li>
         </ul>
       </section>
 

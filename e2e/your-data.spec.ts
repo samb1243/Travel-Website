@@ -19,7 +19,7 @@ test("download your data, then delete your account", async ({ page }) => {
   const download = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download your data" }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^tripster-data-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(file.suggestedFilename()).toMatch(/^wayfold-data-\d{4}-\d{2}-\d{2}\.json$/);
   const data = JSON.parse(await readFile((await file.path())!, "utf8"));
   expect(data.account.email).toBe(email);
   expect(data.account.termsAcceptedAt).toBeTruthy();
@@ -54,8 +54,8 @@ test("privacy policy and terms are public, linked from every page", async ({ pag
 
 test("a tip link in the footer, opening the tip site in a new tab", async ({ page }) => {
   await page.goto("/");
-  const tip = page.getByRole("contentinfo").getByRole("link", { name: /Support Tripster/ });
-  await expect(tip).toHaveAttribute("href", "https://ko-fi.com/tripster-test");
+  const tip = page.getByRole("contentinfo").getByRole("link", { name: /Support Wayfold/ });
+  await expect(tip).toHaveAttribute("href", "https://ko-fi.com/wayfold-test");
   await expect(tip).toHaveAttribute("target", "_blank");
-  await expect(tip).toHaveAccessibleName("Support Tripster (opens Ko-fi in a new tab)");
+  await expect(tip).toHaveAccessibleName("Support Wayfold (opens Ko-fi in a new tab)");
 });

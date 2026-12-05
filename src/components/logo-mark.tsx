@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Tripster mark: a trail signpost, centred on a pine tile, with two yellow
+ * Wayfold mark: a trail signpost, centred on a pine tile, with two yellow
  * boards fixed to the post pointing opposite ways. Same artwork as src/app/icon.svg (the favicon).
  */
 export function LogoMark({ className }: { className?: string }) {

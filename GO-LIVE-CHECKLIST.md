@@ -1,6 +1,6 @@
 # Go-live checklist (for later)
 
-Your to-do list for putting Tripster online. The code side is done; these steps need your own
+Your to-do list for putting Wayfold online. The code side is done; these steps need your own
 accounts. Full instructions for each are in [DEPLOY.md](DEPLOY.md) (step numbers below match).
 Keep every key and password in a password manager, never in a file in the repo.
 
@@ -18,7 +18,7 @@ Keep every key and password in a password manager, never in a file in the repo.
       sending-only API key; set `RESEND_API_KEY` and `EMAIL_FROM` in Vercel, redeploy.
 - [ ] **MapTiler** (maps), step 5: create a key, restrict it to your site's address; set
       `NEXT_PUBLIC_MAPTILER_KEY` in Vercel, redeploy.
-- [ ] **`NOMINATIM_USER_AGENT`**: `Tripster (https://your-site)` or a contact email.
+- [ ] **`NOMINATIM_USER_AGENT`**: `Wayfold (https://your-site)` or a contact email.
 - [ ] **Own domain** (optional), step 6: add it in Vercel; update `BETTER_AUTH_URL`,
       `NOMINATIM_USER_AGENT`, MapTiler's allowed origins (and Google's redirect address).
 - [ ] **Google sign-in** (optional), step 7: redirect URI
@@ -55,7 +55,7 @@ Keep every key and password in a password manager, never in a file in the repo.
 
 ## Later
 
-- [ ] Check the name "Tripster" isn't taken where you launch.
+- [ ] Check the name "Wayfold" isn't taken where you launch (trademarks, domain, app stores).
 - [ ] Forwarding address for booking emails (needs an inbound email service, e.g. Postmark).
 - [ ] With many users: move photos to file storage (Vercel Blob or Cloudflare R2), and place
       search to a paid geocoder.

@@ -1,5 +1,5 @@
 // Partner (affiliate) links: on things still to book, a search on a partner site
-// for the right place and dates. If the traveller books through one, Tripster
+// for the right place and dates. If the traveller books through one, Wayfold
 // may earn a commission; it costs them nothing. Links are built only from the
 // trip's place names and dates: nothing personal goes into them.
 // Pure (unit-tested); the settings come from the environment (see .env.example).

@@ -1,4 +1,4 @@
-// Entry requirements, without claiming them: Tripster never says whether you
+// Entry requirements, without claiming them: Wayfold never says whether you
 // need a visa (rules change and depend on your passport). It links to your own
 // government's official travel advice for each country on the trip, and gives
 // you a checklist and notes to fill in from it. Pure (unit-tested).

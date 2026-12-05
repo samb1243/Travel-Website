@@ -23,7 +23,7 @@ const csp = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'", // nobody may put Tripster in a frame (clickjacking)
+  "frame-ancestors 'none'", // nobody may put Wayfold in a frame (clickjacking)
 ].join("; ");
 
 // Security headers for every response.

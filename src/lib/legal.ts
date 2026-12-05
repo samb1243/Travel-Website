@@ -11,7 +11,7 @@ export const PRIVACY_UPDATED = "5 December 2026";
 export const TERMS_UPDATED = "5 December 2026";
 
 export type Operator = {
-  /** The person or business responsible, e.g. "Sam Smith" or "Tripster Ltd" */
+  /** The person or business responsible, e.g. "Sam Smith" or "Wayfold Ltd" */
   name: string | null;
   /** Where people write about privacy, their data or the terms */
   email: string | null;

@@ -125,7 +125,7 @@ export default function PrivacyPage() {
           <li>
             If you leave a tip, you pay on the tip site (such as Ko-fi or Stripe), which handles your payment details under its own privacy
             policy. We never see your card details. The tip site may pass on your name, email and any message you leave; we use them only to say
-            thanks and keep tax records, and don&apos;t link them to your Tripster account.
+            thanks and keep tax records, and don&apos;t link them to your Wayfold account.
           </li>
         </ul>
       </LegalSection>

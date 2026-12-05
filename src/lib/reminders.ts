@@ -60,7 +60,7 @@ const when = (daysUntil: number) => (daysUntil === 0 ? "today" : daysUntil === 1
 export type EmailText = { subject: string; text: string };
 
 const footer = (unsubscribeUrl: string) =>
-  ["", "—", "You get these because you're planning this trip on Tripster.", `Stop reminder emails: ${unsubscribeUrl}`].join("\n");
+  ["", "—", "You get these because you're planning this trip on Wayfold.", `Stop reminder emails: ${unsubscribeUrl}`].join("\n");
 
 export function bookSoonEmail(p: { name: string; tripTitle: string; tripUrl: string; unsubscribeUrl: string; due: DueReminder[] }): EmailText {
   const books = p.due.filter((d) => d.verb === "book").length;
@@ -99,7 +99,7 @@ export function tripEveEmail(p: {
       p.stillToBook ? `${plural(p.stillToBook, "thing")} still to book or buy: ${p.tripUrl}/checklist` : "Everything's booked.",
       `Your day-by-day plan: ${p.tripUrl}/itinerary`,
       "",
-      "Tip: open the trip in Tripster on your phone before you go, so it's saved for when there's no signal.",
+      "Tip: open the trip in Wayfold on your phone before you go, so it's saved for when there's no signal.",
       footer(p.unsubscribeUrl),
     ].join("\n"),
   };

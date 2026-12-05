@@ -38,7 +38,7 @@ export function activityDigestEmail(p: {
       ...(hidden ? [`• …and ${plural(hidden, "earlier change")}`] : []),
       ...shown.map((e) => `• ${activityLine(e)}`),
       "",
-      `See it all in Tripster: ${p.tripUrl}`,
+      `See it all in Wayfold: ${p.tripUrl}`,
       "",
       "—",
       "You get this once a day at most, when others change a trip you're planning together.",

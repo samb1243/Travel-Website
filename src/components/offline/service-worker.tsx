@@ -52,7 +52,7 @@ export function OfflineBanner() {
       <p className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-2 text-sm font-medium">
         <WifiOffIcon className="size-4 shrink-0" aria-hidden />
         <span>
-          {state.offline ? "You're offline." : "No connection to Tripster."}
+          {state.offline ? "You're offline." : "No connection to Wayfold."}
           {saved} Changes need a connection.
         </span>
       </p>

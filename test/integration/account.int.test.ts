@@ -41,7 +41,7 @@ beforeEach(async () => {
 
 describe("download your data", () => {
   it("has your account and every trip you plan, as you see it", async () => {
-    const data = await buildAccountExport(me.id, "https://tripster.example");
+    const data = await buildAccountExport(me.id, "https://wayfold.example");
     expect(data.account.email).toBe(me.email);
     expect(data.trips.map((t) => t.title).sort()).toEqual(["Ben's Porto", "Maya's Lisbon"]);
     const lisbon = data.trips.find((t) => t.title === "Maya's Lisbon")!;
@@ -53,7 +53,7 @@ describe("download your data", () => {
   });
 
   it("leaves out other people's private things, their emails, and secrets", async () => {
-    const json = JSON.stringify(await buildAccountExport(me.id, "https://tripster.example"));
+    const json = JSON.stringify(await buildAccountExport(me.id, "https://wayfold.example"));
     expect(json).not.toContain("Ben's secret weekend");
     expect(json).not.toContain("Ben's own socks");
     expect(json).not.toContain("Ben's passport note");
@@ -68,7 +68,7 @@ describe("download your data", () => {
     signInAs(me);
     const res = await exportRoute();
     expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Disposition")).toMatch(/^attachment; filename="tripster-data-\d{4}-\d{2}-\d{2}\.json"$/);
+    expect(res.headers.get("Content-Disposition")).toMatch(/^attachment; filename="wayfold-data-\d{4}-\d{2}-\d{2}\.json"$/);
     expect(res.headers.get("Cache-Control")).toContain("no-store");
     expect((await res.json()).account.id).toBe(me.id);
   });

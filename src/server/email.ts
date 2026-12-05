@@ -26,7 +26,7 @@ export async function sendEmail(email: Email): Promise<void> {
     client ??= new Resend(process.env.RESEND_API_KEY);
     try {
       const { error } = await client.emails.send({
-        from: process.env.EMAIL_FROM!, // e.g. "Tripster <hello@yourdomain.com>"
+        from: process.env.EMAIL_FROM!, // e.g. "Wayfold <hello@yourdomain.com>"
         to: email.to,
         subject: email.subject,
         text: email.text,

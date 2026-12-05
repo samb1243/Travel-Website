@@ -12,6 +12,6 @@ export function register() {
   const { errors, warnings } = checkProductionSettings(process.env);
   for (const w of warnings) console.warn(`[settings] ${w}`);
   if (errors.length) {
-    throw new Error(`Tripster can't start; fix these settings:\n- ${errors.join("\n- ")}`);
+    throw new Error(`Wayfold can't start; fix these settings:\n- ${errors.join("\n- ")}`);
   }
 }

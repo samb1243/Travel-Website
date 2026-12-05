@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { APP_NAME } from "@/lib/brand";
 
-// Lets people add Tripster to their phone's home screen, where it opens like
+// Lets people add Wayfold to their phone's home screen, where it opens like
 // an app (no browser bar). Icons come from scripts/make-icons.mts.
 export default function manifest(): MetadataRoute.Manifest {
   return {

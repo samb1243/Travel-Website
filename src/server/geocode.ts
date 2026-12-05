@@ -32,7 +32,7 @@ type NominatimResult = {
 };
 
 const BASE_URL = process.env.NOMINATIM_URL ?? "https://nominatim.openstreetmap.org";
-const USER_AGENT = process.env.NOMINATIM_USER_AGENT ?? "Tripster/0.1 (trip planner; development)";
+const USER_AGENT = process.env.NOMINATIM_USER_AGENT ?? "Wayfold/0.1 (trip planner; development)";
 const MIN_GAP_MS = 1100;
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const CACHE_MAX = 500;

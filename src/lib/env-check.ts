@@ -1,4 +1,4 @@
-// Settings a live Tripster needs. Checked when the production server starts
+// Settings a live Wayfold needs. Checked when the production server starts
 // (src/instrumentation.ts): missing essentials stop it with a clear message;
 // missing optional services only warn, since the app works without them.
 
@@ -16,7 +16,7 @@ export function checkProductionSettings(env: Env): { errors: string[]; warnings:
   }
   const url = env.BETTER_AUTH_URL ?? "";
   if (!/^https:\/\/[^/\s]+$/.test(url)) {
-    errors.push('BETTER_AUTH_URL must be the site\'s https address with no path, e.g. "https://tripster.example.com".');
+    errors.push('BETTER_AUTH_URL must be the site\'s https address with no path, e.g. "https://wayfold.example.com".');
   }
 
   if (!set("RESEND_API_KEY") || !set("EMAIL_FROM")) {

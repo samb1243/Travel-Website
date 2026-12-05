@@ -3,7 +3,7 @@ import { SearchIcon } from "lucide-react";
 import { partnerLabel, type PartnerLink } from "@/lib/partners";
 import { cn } from "@/lib/utils";
 
-/** A search on a partner site, marked as an ad (Tripster may earn a commission) */
+/** A search on a partner site, marked as an ad (Wayfold may earn a commission) */
 export function PartnerChip({ link, className }: { link: PartnerLink; className?: string }) {
   return (
     <a
@@ -30,7 +30,7 @@ export function PartnerNote({ className }: { className?: string }) {
   return (
     <p className={cn("text-sm text-muted-foreground", className)}>
       Links marked <span className="rounded bg-muted px-1 text-[0.6875rem] font-bold">Ad</span> go to partner sites. If you book through one,
-      Tripster may earn a commission, at no cost to you.{" "}
+      Wayfold may earn a commission, at no cost to you.{" "}
       <Link href="/partners" className="font-medium text-foreground underline underline-offset-2">
         About partner links
       </Link>

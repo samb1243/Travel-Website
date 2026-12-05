@@ -1,6 +1,6 @@
-// "Support Tripster": an optional tip link to a page you set up yourself (Ko-fi,
+// "Support Wayfold": an optional tip link to a page you set up yourself (Ko-fi,
 // Buy Me a Coffee, a Stripe payment link...). Tips are voluntary and unlock
-// nothing; the payment happens on that site, so Tripster never sees card
+// nothing; the payment happens on that site, so Wayfold never sees card
 // details. Hidden until SUPPORT_URL is set. Pure (unit-tested).
 
 type Env = Record<string, string | undefined>;

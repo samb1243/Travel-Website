@@ -16,7 +16,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/trips
   return new Response(ics, {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": `attachment; filename="tripster-trip.ics"`,
+      "Content-Disposition": `attachment; filename="wayfold-trip.ics"`,
       "Cache-Control": "private, no-store",
     },
   });

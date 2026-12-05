@@ -18,7 +18,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           padding: 24,
         }}
       >
-        <title>Something went wrong · Tripster</title>
+        <title>Something went wrong · Wayfold</title>
         <style>{`
           body { background: #eef2f0; color: #1c3a32; }
           button { background: #f4c430; color: #1c3a32; }
@@ -26,7 +26,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
         `}</style>
         <main style={{ maxWidth: 420, textAlign: "center" }}>
           <h1 style={{ fontSize: 28, margin: "0 0 8px" }}>Something went wrong</h1>
-          <p style={{ margin: "0 0 20px", lineHeight: 1.5 }}>Tripster didn&apos;t load. Your trips are safe; try again in a moment.</p>
+          <p style={{ margin: "0 0 20px", lineHeight: 1.5 }}>Wayfold didn&apos;t load. Your trips are safe; try again in a moment.</p>
           <button
             type="button"
             onClick={() => retry()}

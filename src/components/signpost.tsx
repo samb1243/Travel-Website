@@ -19,7 +19,7 @@ const BOARDS: Board[] = [
  * A yellow trail signpost whose boards are trips. Boards alternate right and
  * left, and swing into place once when the page loads (skipped with reduced
  * motion). Hidden from screen readers: the headline beside it says what
- * Tripster is.
+ * Wayfold is.
  */
 export function Signpost({ className }: { className?: string }) {
   return (

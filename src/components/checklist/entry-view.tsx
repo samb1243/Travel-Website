@@ -20,7 +20,7 @@ const NONE = "none";
 
 /**
  * The Checklist's entry view: for each country on the trip, a link to your own
- * government's official travel advice, a checklist and your notes. Tripster
+ * government's official travel advice, a checklist and your notes. Wayfold
  * never says what the rules are; only you see this.
  */
 export function EntryView({
@@ -74,7 +74,7 @@ export function EntryView({
         <p className="flex gap-2 rounded-xl bg-muted px-3 py-2 text-sm">
           <InfoIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
-            Tripster doesn&apos;t say what you need: entry rules change and depend on your passport. Check the official advice for
+            Wayfold doesn&apos;t say what you need: entry rules change and depend on your passport. Check the official advice for
             each country, then tick things off here.
           </span>
         </p>

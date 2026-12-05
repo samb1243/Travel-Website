@@ -1,4 +1,4 @@
-// Tripster database schema.
+// Wayfold database schema.
 //
 // Conventions
 // - Money is Decimal(14,2) in the trip's currency. An item's cost is the total

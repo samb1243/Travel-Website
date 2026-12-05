@@ -9,9 +9,9 @@ import { clearSpendQueue } from "@/lib/spend-queue";
 
 /** Must match public/sw.js (checked by offline.test.ts) */
 export const OFFLINE_CACHE_VERSION = "v1";
-export const PAGES_CACHE = `tripster-pages-${OFFLINE_CACHE_VERSION}`;
-export const IMAGES_CACHE = `tripster-images-${OFFLINE_CACHE_VERSION}`;
-export const DOCS_CACHE = `tripster-docs-${OFFLINE_CACHE_VERSION}`;
+export const PAGES_CACHE = `wayfold-pages-${OFFLINE_CACHE_VERSION}`;
+export const IMAGES_CACHE = `wayfold-images-${OFFLINE_CACHE_VERSION}`;
+export const DOCS_CACHE = `wayfold-docs-${OFFLINE_CACHE_VERSION}`;
 export const INDEX_URL = "/__offline-index";
 
 /** How many trips are saved in the background */

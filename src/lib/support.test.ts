@@ -8,15 +8,15 @@ describe("supportLinkFrom", () => {
   });
 
   it("names the site the tip goes through", () => {
-    expect(supportLinkFrom({ SUPPORT_URL: "https://ko-fi.com/tripster" })).toEqual({ href: "https://ko-fi.com/tripster", via: "Ko-fi" });
-    expect(supportLinkFrom({ SUPPORT_URL: "https://www.buymeacoffee.com/tripster" })?.via).toBe("Buy Me a Coffee");
+    expect(supportLinkFrom({ SUPPORT_URL: "https://ko-fi.com/wayfold" })).toEqual({ href: "https://ko-fi.com/wayfold", via: "Ko-fi" });
+    expect(supportLinkFrom({ SUPPORT_URL: "https://www.buymeacoffee.com/wayfold" })?.via).toBe("Buy Me a Coffee");
     expect(supportLinkFrom({ SUPPORT_URL: "https://buy.stripe.com/test_abc123" })?.via).toBe("Stripe");
     expect(supportLinkFrom({ SUPPORT_URL: "https://tips.example.org/t" })?.via).toBe("tips.example.org");
     expect(supportLinkFrom({ SUPPORT_URL: "https://tips.example.org/t", SUPPORT_NAME: "Our tip jar" })?.via).toBe("Our tip jar");
   });
 
   it("only takes plain https addresses", () => {
-    expect(supportLinkFrom({ SUPPORT_URL: "http://ko-fi.com/tripster" })).toBeNull();
+    expect(supportLinkFrom({ SUPPORT_URL: "http://ko-fi.com/wayfold" })).toBeNull();
     expect(supportLinkFrom({ SUPPORT_URL: "javascript:alert(1)" })).toBeNull();
     expect(supportLinkFrom({ SUPPORT_URL: "https://user:pw@ko-fi.com/x" })).toBeNull();
     expect(supportLinkFrom({ SUPPORT_URL: "not a url" })).toBeNull();

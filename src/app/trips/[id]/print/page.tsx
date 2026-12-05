@@ -187,7 +187,7 @@ async function PrintableTrip({ params, searchParams }: Pick<PageProps<"/trips/[i
               : ""}
             {budget.perDay !== null ? `, ${formatMoney(budget.perDay, trip.currency, { compact: true })} per day` : ""}
           </p>
-          <p className="text-xs text-[#4a5a55]">Printed from Tripster on {formatDate(new Date())}</p>
+          <p className="text-xs text-[#4a5a55]">Printed from Wayfold on {formatDate(new Date())}</p>
         </section>
       </article>
     </div>
