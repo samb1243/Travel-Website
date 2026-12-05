@@ -375,3 +375,71 @@ export async function listSavedTrips(userId: string): Promise<ExploreCard[]> {
     authorName: owner.name,
   }));
 }
+
+// --- Family links --------------------------------------------------------------
+
+const FAMILY_TOKEN = /^[A-Za-z0-9_-]{20,64}$/;
+
+/**
+ * The itinerary behind a family link (/f/<token>), or null if the link is
+ * wrong, reset or turned off, or its maker no longer plans the trip. Works for
+ * private trips too (that's the point), with the same allowlist as shared
+ * pages and no prices at all.
+ */
+export const getFamilyTrip = cache(async (token: string) => {
+  if (!FAMILY_TOKEN.test(token)) return null;
+  const link = await db.familyLink.findUnique({
+    where: { token },
+    select: { tripId: true, userId: true, revokedAt: true, user: { select: { name: true } } },
+  });
+  if (!link || link.revokedAt) return null;
+  const trip = await db.trip.findFirst({
+    where: { id: link.tripId, OR: [{ ownerId: link.userId }, { members: { some: { userId: link.userId } } }] },
+    select: sharedTripSelect,
+  });
+  if (!trip) return null;
+
+  const items = trip.items.map((i) => ({
+    ...toSharedItem(i, trip.currency, APPROX_RATES),
+    // Family see where and when, not what it cost or where to book it
+    cost: null,
+    currency: null,
+    costInTripCurrency: null,
+  })).map((i) => ({ ...i, links: i.links.filter((l) => l.kind !== "BOOKING") }));
+  const stops: BuilderStop[] = trip.stops.map((s) => ({
+    id: s.id,
+    name: s.name,
+    region: s.region,
+    country: s.country,
+    countryCode: s.countryCode,
+    placeId: s.placeId,
+    lat: s.lat,
+    lng: s.lng,
+    arriveOn: s.arriveOn ? toDateOnly(s.arriveOn) : null,
+    departOn: s.departOn ? toDateOnly(s.departOn) : null,
+    notes: s.notes,
+    items: items.filter((i) => i.stopId === s.id),
+  }));
+  return {
+    trip: {
+      title: trip.title,
+      types: trip.types,
+      coverImageUrl: trip.coverImageUrl,
+      currency: trip.currency,
+      startDate: trip.startDate ? toDateOnly(trip.startDate) : null,
+      endDate: trip.endDate ? toDateOnly(trip.endDate) : null,
+      sharedBy: link.user.name,
+    },
+    stops,
+    tripItems: items.filter((i) => i.stopId === null),
+  };
+});
+
+export async function getActiveFamilyToken(tripId: string, userId: string): Promise<string | null> {
+  const link = await db.familyLink.findFirst({
+    where: { tripId, userId, revokedAt: null },
+    orderBy: { createdAt: "desc" },
+    select: { token: true },
+  });
+  return link?.token ?? null;
+}

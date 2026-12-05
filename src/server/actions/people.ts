@@ -110,10 +110,11 @@ export async function acceptInvite(inviteToken: string): Promise<ActionResult> {
   redirect(`/trips/${trip.id}?joined=1`);
 }
 
-/** Someone who's no longer on a trip: their own packing list goes, and they're not bringing anything. */
+/** Someone who's no longer on a trip: their own packing list and entry notes go, and they're not bringing anything. */
 async function forgetPacking(tripId: string, userId: string) {
   await db.$transaction([
     db.packingItem.deleteMany({ where: { tripId, ownerId: userId } }),
     db.packingItem.updateMany({ where: { tripId, bringerId: userId }, data: { bringerId: null } }),
+    db.countryEntry.deleteMany({ where: { tripId, userId } }),
   ]);
 }

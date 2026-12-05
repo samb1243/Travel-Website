@@ -11,7 +11,8 @@ import { planTripCopy } from "@/lib/sharing";
 import { checkNewTripAllowed } from "@/server/trip-limits";
 import { makeTripSlug } from "@/lib/slug";
 import { optionalDate } from "@/lib/validation/common";
-import { requireTripOwner } from "@/server/permissions";
+import { canEditTrip, requireTripOwner } from "@/server/permissions";
+import { mergeLines, MAX_PACKING_ITEMS } from "@/lib/packing";
 import { requireUser } from "@/server/session";
 import { canView, getCopySource } from "@/server/shared-trips";
 import { refreshTripSummary } from "@/server/trip-summary";
@@ -69,19 +70,26 @@ export async function setSaved(tripId: string, save: boolean): Promise<ActionRes
   return { ok: true };
 }
 
-const copyInput = z.object({ startDate: optionalDate });
+const copyInput = z.object({
+  startDate: optionalDate,
+  /** A name for the new trip; left out: the original's (with "(copy)" for your own) */
+  title: z.string().trim().max(100, "Keep the name under 100 characters").optional(),
+});
 
 /**
  * Deep-copies a trip the user can see into a new private trip of theirs:
  * every booking reset to "To book", personal details left behind, and a
  * "Based on X's trip" credit. Optionally moves all dates to a new start date.
  */
-export async function copyTrip(tripId: string, input: { startDate: string }): Promise<ActionResult> {
+export async function copyTrip(tripId: string, input: { startDate: string; title?: string }): Promise<ActionResult> {
   const user = await requireUser();
   const parsedId = id.safeParse(tripId);
   const parsed = copyInput.safeParse(input);
   if (!parsedId.success) return { ok: false, message: "That trip isn't available." };
-  if (!parsed.success) return { ok: false, errors: { startDate: "Enter a valid date" } };
+  if (!parsed.success) {
+    const field = String(parsed.error.issues[0]?.path[0] ?? "startDate");
+    return { ok: false, errors: { [field]: field === "title" ? (parsed.error.issues[0]?.message ?? "Check the name") : "Enter a valid date" } };
+  }
 
   const source = await getCopySource(parsedId.data, user.id);
   if (!source) return { ok: false, message: "That trip isn't available any more." };
@@ -97,6 +105,19 @@ export async function copyTrip(tripId: string, input: { startDate: string }): Pr
     startDate: parsed.data.startDate,
     newId: randomUUID,
   });
+  if (parsed.data.title) plan.trip.title = parsed.data.title;
+
+  // Your own packing list comes along (unticked) when it's a trip you plan;
+  // the group's shared things join it. Never from someone else's public trip.
+  const packing = (await canEditTrip(user.id, source.id))
+    ? mergeLines(
+        await db.packingItem.findMany({
+          where: { tripId: source.id, OR: [{ ownerId: user.id }, { ownerId: null }] },
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          select: { name: true, category: true, quantity: true },
+        }),
+      ).slice(0, MAX_PACKING_ITEMS)
+    : [];
 
   const { table: rates } = await getRates();
   await db.$transaction(async (tx) => {
@@ -104,6 +125,7 @@ export async function copyTrip(tripId: string, input: { startDate: string }): Pr
     if (plan.stops.length) await tx.stop.createMany({ data: plan.stops });
     if (plan.items.length) await tx.item.createMany({ data: plan.items });
     if (plan.links.length) await tx.itemLink.createMany({ data: plan.links });
+    if (packing.length) await tx.packingItem.createMany({ data: packing.map((l) => ({ ...l, tripId: plan.trip.id, ownerId: user.id })) });
     await refreshTripSummary(tx, plan.trip.id, rates);
   });
 

@@ -84,6 +84,7 @@ export function ChecklistView({
   items,
   stops,
   packing,
+  entry,
 }: {
   tripId: string;
   currency: string;
@@ -93,6 +94,8 @@ export function ChecklistView({
   stops: Pick<BuilderStop, "id" | "name" | "arriveOn">[];
   /** The packing list, shown as the third view */
   packing: ReactNode;
+  /** Visa and entry notes per country, the fourth view */
+  entry: ReactNode;
 }) {
   // Changes show at once; the server's data replaces them when the action finishes.
   const [shown, applyChange] = useOptimistic(items, (current, change: Change) =>
@@ -159,6 +162,17 @@ export function ChecklistView({
   const paying = buildChecklist(shown, stops, today, PAYMENT_ORDER, paymentGroupOf);
   const leftToPay = paying.groups.TO_PAY.length;
   const tabs = <ViewTabs view={view} onChange={setView} leftToPay={leftToPay} />;
+
+  if (view === "entry") {
+    return (
+      <div className="mx-auto max-w-2xl space-y-6">
+        {tabs}
+        <div role="tabpanel" aria-label="Entry">
+          {entry}
+        </div>
+      </div>
+    );
+  }
 
   if (view === "packing") {
     return (
@@ -496,11 +510,12 @@ function StatusMenu({
   );
 }
 
-type Tab = View | "packing";
+type Tab = View | "packing" | "entry";
 const TABS: [Tab, string][] = [
   ["booking", "Booking & buying"],
   ["payment", "Payment"],
   ["packing", "Packing"],
+  ["entry", "Entry"],
 ];
 const isTab = (v: string): v is Tab => TABS.some(([t]) => t === v);
 
@@ -525,10 +540,10 @@ function setView(next: Tab) {
   tabListeners.forEach((l) => l());
 }
 
-/** Three ways to look at the checklist: booking & buying, payment, or packing */
+/** Four ways to look at the checklist: booking & buying, payment, packing, or entry (visas and so on) */
 function ViewTabs({ view, onChange, leftToPay }: { view: Tab; onChange: (v: Tab) => void; leftToPay: number }) {
   return (
-    <div role="tablist" aria-label="Checklist view" className="grid grid-cols-3 gap-1 rounded-2xl border bg-card p-1">
+    <div role="tablist" aria-label="Checklist view" className="grid grid-cols-4 gap-1 rounded-2xl border bg-card p-1">
       {TABS.map(([v, label]) => (
         <button
           key={v}
@@ -543,7 +558,7 @@ function ViewTabs({ view, onChange, leftToPay }: { view: Tab; onChange: (v: Tab)
         >
           {label}
           {v === "payment" && leftToPay > 0 ? (
-            <span className="ml-1 tabular-nums">
+            <span className="ml-1 whitespace-nowrap tabular-nums">
               · {leftToPay}
               <span className="sr-only"> to pay</span>
             </span>

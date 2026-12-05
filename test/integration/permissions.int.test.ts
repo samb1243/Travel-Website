@@ -18,7 +18,9 @@ import { createTrip, deleteTrip, updateTrip } from "@/server/actions/trips";
 import { setProfilePhoto, updateProfile } from "@/server/actions/profile";
 import { deleteSettlement, recordSettlement } from "@/server/actions/split";
 import { deleteDocument } from "@/server/actions/documents";
-import { setEmailReminders } from "@/server/actions/reminders";
+import { setActivityEmails, setEmailReminders } from "@/server/actions/reminders";
+import { saveCountryEntry, setPassportCountry } from "@/server/actions/entry";
+import { getFamilyLink, resetFamilyLink, turnOffFamilyLink } from "@/server/actions/family";
 import { openActivity } from "@/server/actions/activity";
 import { addComment, deleteComment, loadComments } from "@/server/actions/comments";
 import { addExpense, deleteExpense, updateExpense } from "@/server/actions/spending";
@@ -213,6 +215,12 @@ describe("signed out", () => {
     ["deleteSettlement", () => deleteSettlement("any-id")],
     ["deleteDocument", () => deleteDocument("any-id")],
     ["setEmailReminders", () => setEmailReminders(false)],
+    ["setActivityEmails", () => setActivityEmails(false)],
+    ["saveCountryEntry", () => saveCountryEntry(fixture.trip.id, "PT", { done: ["visa"], notes: "" })],
+    ["setPassportCountry", () => setPassportCountry("GB")],
+    ["getFamilyLink", () => getFamilyLink(fixture.trip.id)],
+    ["resetFamilyLink", () => resetFamilyLink(fixture.trip.id)],
+    ["turnOffFamilyLink", () => turnOffFamilyLink(fixture.trip.id)],
     ["startPackingList", () => startPackingList(fixture.trip.id, "suggested")],
     ["addPackingItem", () => addPackingItem(fixture.trip.id, { name: "Socks" })],
     ["updatePackingItem", () => updatePackingItem("any-id", { name: "Socks", category: "CLOTHES", quantity: 1 })],

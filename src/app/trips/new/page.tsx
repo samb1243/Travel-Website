@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TripForm } from "@/components/trip/trip-form";
+import { TemplatePicker } from "@/components/trip/template-picker";
+import { toDateOnly } from "@/lib/dates";
+import { listMyTrips } from "@/server/trips";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createTrip } from "@/server/actions/trips";
 import { requireUser } from "@/server/session";
@@ -20,22 +23,36 @@ export default function NewTripPage() {
 
 async function NewTripForm() {
   const user = await requireUser("/trips/new");
+  const trips = await listMyTrips(user.id);
   return (
-    <TripForm
-      action={createTrip}
-      submitLabel="Create trip"
-      cancelHref="/dashboard"
-      defaults={{
-        title: "",
-        types: [],
-        startDate: "",
-        endDate: "",
-        currency: user.homeCurrency,
-        budget: "",
-        travellers: "1",
-        description: "",
-        coverImageUrl: "",
-      }}
-    />
+    <>
+      <TemplatePicker
+        trips={trips.map((t) => ({
+          id: t.id,
+          title: t.title,
+          startDate: t.startDate ? toDateOnly(t.startDate) : null,
+          endDate: t.endDate ? toDateOnly(t.endDate) : null,
+          stopCount: t.stopCount,
+          stopNames: t.stopNames,
+          sharedBy: t.sharedBy,
+        }))}
+      />
+      <TripForm
+        action={createTrip}
+        submitLabel="Create trip"
+        cancelHref="/dashboard"
+        defaults={{
+          title: "",
+          types: [],
+          startDate: "",
+          endDate: "",
+          currency: user.homeCurrency,
+          budget: "",
+          travellers: "1",
+          description: "",
+          coverImageUrl: "",
+        }}
+      />
+    </>
   );
 }

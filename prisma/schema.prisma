@@ -107,6 +107,13 @@ model User {
   expensesAdded Expense[]     @relation("ExpensesAdded")
   activity      ActivityEvent[] @relation("ActivityActor")
   activitySeen  ActivitySeen[]
+  activityDigests ActivityDigest[]
+  countryEntries CountryEntry[]
+  familyLinks    FamilyLink[]
+  /// The country whose passport you travel on (ISO code), for links to its official travel advice
+  passportCountry String?    @db.Char(2)
+  /// Daily email of what the others changed on trips planned together
+  activityEmails Boolean     @default(true)
   comments      ItemComment[]   @relation("CommentsWritten")
   invites     TripInvite[]
   itemsAdded  Item[]       @relation("ItemsAdded")
@@ -214,9 +221,12 @@ model Trip {
   expenses    Expense[]
   activity    ActivityEvent[]
   activitySeen ActivitySeen[]
+  activityDigests ActivityDigest[]
+  countryEntries CountryEntry[]
   comments    ItemComment[]
   invites TripInvite[]
   calendarFeeds CalendarFeed[]
+  familyLinks FamilyLink[]
 
   @@index([ownerId, updatedAt])
   @@index([visibility, publishedAt])
@@ -638,4 +648,50 @@ model ItemComment {
 
   @@index([itemId, createdAt])
   @@index([tripId])
+}
+
+/// The daily "what's new" email: everything up to this time has been sent to this person
+model ActivityDigest {
+  tripId    String
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sentUpTo  DateTime
+
+  @@id([tripId, userId])
+}
+
+/// Your own entry checklist and notes for one country on a trip (passport,
+/// visa, health, arrival forms). Personal: each planner has their own, since
+/// it depends on whose passport you travel on. Never shared, never copied.
+model CountryEntry {
+  tripId      String
+  trip        Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  countryCode String   @db.Char(2)
+  /// Ticked checks, by key (see ENTRY_CHECKS in src/lib/entry.ts)
+  done        String[] @default([])
+  notes       String?
+  updatedAt   DateTime @updatedAt
+
+  @@id([tripId, userId, countryCode])
+}
+
+/// A private read-only itinerary link for family and friends at home: where
+/// you are each day, where you sleep and travel times, without prices,
+/// confirmation numbers, private notes or anything else personal. Each planner
+/// makes their own; it stops working if they leave the trip, or reset or turn it off.
+model FamilyLink {
+  id        String    @id @default(cuid())
+  tripId    String
+  trip      Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Unguessable; anyone holding it can see the itinerary
+  token     String    @unique
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@index([tripId, userId])
 }

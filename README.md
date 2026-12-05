@@ -246,7 +246,7 @@ and country).
 
 ### Checklist
 
-- Three views, switched at the top (the address remembers which: `#payment`, `#packing`):
+- Four views, switched at the top (the address remembers which: `#payment`, `#packing`, `#entry`):
   - **Booking & buying**: To book → To buy → Booked → Bought → Already have → No booking
     needed. Tap the circle to mark something booked (or bought); tap again to undo.
   - **Payment**: To pay → Pay on arrival → Paid → "Payment not set" (priced, but no payment
@@ -259,6 +259,25 @@ and country).
 - An item still to book with a "Booking" link shows it as a button, so you can book in one tap.
 - On a copied trip, items whose original had a confirmation show **Add your confirmation**
   until you add your own confirmation number or link.
+
+### Visas and entry
+
+The Checklist's fourth view, **Entry**: one card per country on the route (from the stops'
+places), for the paperwork before you go.
+
+- **Passport you travel on** (set once, used for every trip; only you see it) gives each card a
+  link to your government's official travel advice: GOV.UK, the US State Department, Canada,
+  Smartraveller (Australia), SafeTravel (New Zealand), Ireland, Germany, France or the
+  Netherlands. They're the official index pages, where you pick the country, so the links
+  don't break. For other passports, or none set, the card says to check your government's
+  advice or the country's embassy; your own country needs nothing.
+- **Tripster never says what the rules are**: they change and depend on your passport. Each
+  card has four checks to tick once you've looked (passport validity, visa or travel
+  authorisation, vaccinations and health, arrival forms and customs) and your own notes
+  (e-visa reference, where the yellow fever card is…).
+- Personal: each person planning the trip has their own ticks and notes. Never on public or
+  unlisted pages, not copied, deleted if you leave the trip. Saved offline with the Checklist,
+  so the notes are there at the border.
 
 ### Packing
 
@@ -377,6 +396,28 @@ results cached for a day, and 30 searches per user per minute. Set `NOMINATIM_US
   - Flights and buses/trains keep their day but lose their times, since the times won't match
     on new dates; fill them in once booked.
   - Items whose original had a confirmation show **Add your confirmation** until you add yours.
+- **Start from one of your trips** (on **New trip**): pick any trip you plan (your own or one
+  shared with you), name the new one and pick a start date. It's the same copy as above, plus
+  your packing list, unticked, with the group's shared things added to it. Spending, comments,
+  activity, documents and other people's own packing lists stay behind. Copying someone
+  else's public trip never brings any packing.
+
+## Family link
+
+**Export → For family and friends at home** makes a private link (`/f/…`) to a read-only
+itinerary that opens with no login: where you are each day, where you're staying (with map
+links) and when you travel, in local times, updating as the trip changes. Good for parents,
+a house-sitter or whoever's picking you up.
+
+- Left out: prices, confirmation numbers, private notes, booking and confirmation links,
+  documents, spending, comments, packing, entry notes, and everyone's email. It uses the
+  same allowlist of fields as public pages, then drops the prices.
+- Works for private trips too, and is never listed on Explore or shown to search engines.
+- Each person planning the trip makes their own and sees only theirs. **Reset link** makes a
+  new one (the old one stops at once), **Turn off** ends it, and it stops working if you leave
+  or are removed from the trip.
+- On a phone, **Share** opens the phone's share sheet (WhatsApp, Messages…); elsewhere it copies
+  the link.
 
 ## Calendar and print
 
@@ -464,6 +505,14 @@ On a trip with more than one person:
   own, and the owner can remove any. Up to 1,000 characters, 200 per booking.
 - Activity and comments are the group's own: never on public or unlisted pages, never copied.
   They name who did what, but never include confirmation numbers or private notes.
+- **Group updates by email:** once a day (with the daily job), each person planning the trip
+  gets "Sophie updated Two weeks by train" with what the others changed or commented since
+  their last email, newest last, up to 20 lines. Your own changes, and anything you've
+  already seen in the Activity panel, are left out; changes older than 2 days aren't news.
+  Switch it off under **Profile → Emails → Group updates** or with the link in the email
+  (its own signed link: it doesn't touch booking reminders). Locally, trigger the daily job at
+  [http://localhost:3000/api/cron/reminders](http://localhost:3000/api/cron/reminders) and the
+  email prints in the `npm run dev` terminal.
 - In the demo data, Lukas and Sophie have talked about Eurostar seats.
 
 ### Splitting costs
@@ -513,16 +562,16 @@ private trips") are enforced, and where.
 
 **Permissions: users can only edit their own trips**
 - Every server action is a public HTTP endpoint, so each one checks the caller itself before
-  touching data, whatever the UI sends (`src/server/actions/*`). There are 47, and nothing else
+  touching data, whatever the UI sends (`src/server/actions/*`). There are 53, and nothing else
   is exported from those files (anything exported from a `"use server"` file becomes callable).
 - Access checks live in one place, `src/server/permissions.ts`: `requireTripEditor`,
   `requireStopEditor` and `requireItemEditor` allow the owner and members; `requireTripOwner`
   guards delete, visibility, invites and removing people. Stops and items are looked up
   *through* their trip's editors, so passing your own trip id with someone else's item id
   doesn't work.
-- Two need no login: **Stop reminder emails** (`unsubscribeFromEmail`, and the one-click
-  `POST /api/unsubscribe`) only switch off reminders, and only with a link signed for that
-  account (HMAC of the user id with the server secret). The reminder job
+- Two need no login: **Stop reminder emails / Stop group updates** (`unsubscribeFromEmail`,
+  and the one-click `POST /api/unsubscribe`) only switch off that one kind of email, and only
+  with a link signed for that account and that kind (HMAC with the server secret). The reminder job
   (`/api/cron/reminders`) refuses calls without `CRON_SECRET` on the live site.
 - Someone else's trip and a trip that doesn't exist get the same "not found", so ids can't be
   probed. Signed-out callers are sent to the login page.
@@ -611,6 +660,12 @@ production build:
 - **Planning together:** a member sees the shared trip, confirmation numbers and who owes what.
 - **Packing:** start a list from suggestions, tick things off, add with a quantity, see who's
   bringing the group's shared things.
+- **Family link:** Lukas makes one; a logged-out visitor sees the itinerary with no prices or
+  confirmation numbers; after **Turn off** the link says "Page not found".
+- **Entry:** one card per country in route order; with a UK passport, each links to GOV.UK; a
+  tick and a note are still there after a reload.
+- **Starting from a past trip:** New trip → Start from a trip, with a new name and dates; the
+  stops and the packing list come along.
 - **Spending:** add an entry (with a decimal comma), then one with the connection off: it waits
   on the device and is sent when the connection comes back.
 - **Activity and comments:** Sophie sees Lukas's comment as new in Activity, then replies on the

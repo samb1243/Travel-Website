@@ -15,6 +15,7 @@ import { formatDateRange, plural } from "@/lib/format";
 import { formatTripTypes, primaryTripType, TRIP_TYPE_META, VISIBILITY_META } from "@/lib/trip-types";
 import { getActiveFeedToken } from "@/server/calendar";
 import { getTripPeople } from "@/server/people";
+import { getActiveFamilyToken } from "@/server/shared-trips";
 import { loadEditorTrip } from "@/server/trip-page";
 
 export default function TripLayout({ children, params }: LayoutProps<"/trips/[id]">) {
@@ -30,10 +31,11 @@ export default function TripLayout({ children, params }: LayoutProps<"/trips/[id
 
 async function TripHeader({ params }: { params: Promise<{ id: string }> }) {
   const { trip, user } = await loadEditorTrip(params);
-  const [people, feedToken, unseen] = await Promise.all([
+  const [people, feedToken, unseen, familyToken] = await Promise.all([
     getTripPeople(trip.id, user.id),
     getActiveFeedToken(trip.id, user.id),
     unseenActivityCount(trip.id, user.id),
+    getActiveFamilyToken(trip.id, user.id),
   ]);
   const typeMeta = TRIP_TYPE_META[primaryTripType(trip.types)];
   const vis = VISIBILITY_META[trip.visibility];
@@ -83,7 +85,7 @@ async function TripHeader({ params }: { params: Promise<{ id: string }> }) {
           {people.people.length > 1 ? <ActivityPanel tripId={trip.id} viewerId={user.id} unseen={unseen} /> : null}
           {/* Only the owner decides who can see the trip */}
           {trip.isOwner ? <ShareDialog tripId={trip.id} slug={trip.slug} visibility={trip.visibility} /> : null}
-          <ExportDialog tripId={trip.id} feedToken={feedToken} />
+          <ExportDialog tripId={trip.id} feedToken={feedToken} familyToken={familyToken} />
           <Button asChild variant="outline" size="lg" className="h-11 rounded-xl border-2 px-4 font-bold">
             <Link href={`/trips/${trip.id}/edit`}>
               <PencilIcon aria-hidden /> Edit

@@ -5,7 +5,7 @@ import { SignOutButton } from "@/components/auth/sign-out-button";
 import { ChangePasswordForm } from "@/components/profile/change-password-form";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { ColorSettings } from "@/components/profile/color-settings";
-import { ReminderSettings } from "@/components/profile/reminder-settings";
+import { EmailSwitch } from "@/components/profile/reminder-settings";
 import { cleanCustomColors } from "@/lib/colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { db } from "@/lib/db";
@@ -37,7 +37,7 @@ async function Profile() {
   const user = await requireUser("/profile");
   const [accounts, prefs] = await Promise.all([
     db.account.findMany({ where: { userId: user.id }, select: { providerId: true } }),
-    db.user.findUnique({ where: { id: user.id }, select: { colors: true, emailReminders: true } }),
+    db.user.findUnique({ where: { id: user.id }, select: { colors: true, emailReminders: true, activityEmails: true } }),
   ]);
   const hasPassword = accounts.some((a) => a.providerId === "credential");
   const hasGoogle = accounts.some((a) => a.providerId === "google");
@@ -53,7 +53,10 @@ async function Profile() {
       </Section>
 
       <Section title="Emails">
-        <ReminderSettings on={prefs?.emailReminders ?? true} />
+        <EmailSwitch kind="reminders" on={prefs?.emailReminders ?? true} />
+        <div className="border-t pt-4">
+          <EmailSwitch kind="activity" on={prefs?.activityEmails ?? true} />
+        </div>
       </Section>
 
       <Section title="Sign-in methods">

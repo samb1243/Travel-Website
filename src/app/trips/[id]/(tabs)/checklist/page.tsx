@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ChecklistView } from "@/components/checklist/checklist-view";
 import { PackingView } from "@/components/checklist/packing-view";
+import { EntryView } from "@/components/checklist/entry-view";
+import { tripCountries } from "@/lib/entry";
+import { getEntryData } from "@/server/entry";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toDateOnly } from "@/lib/dates";
 import { nightsAway, packingTripLabel } from "@/lib/packing";
@@ -24,10 +27,11 @@ export default function ChecklistPage({ params }: PageProps<"/trips/[id]/checkli
 
 async function Checklist({ params }: { params: Promise<{ id: string }> }) {
   const { trip, user } = await loadEditorTrip(params, "/checklist");
-  const [data, packing, { people }] = await Promise.all([
+  const [data, packing, { people }, entry] = await Promise.all([
     getTripBuilderData(trip.id, user.id),
     getPackingList(trip.id, user.id),
     getTripPeople(trip.id, user.id),
+    getEntryData(trip.id, user.id),
   ]);
   if (!data) notFound();
 
@@ -58,6 +62,7 @@ async function Checklist({ params }: { params: Promise<{ id: string }> }) {
           suggestionFor={suggestionFor}
         />
       }
+      entry={<EntryView tripId={trip.id} countries={tripCountries(data.stops)} data={entry} />}
     />
   );
 }
