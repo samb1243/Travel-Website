@@ -458,6 +458,9 @@ results cached for a day, and 30 searches per user per minute. Set `NOMINATIM_US
   your packing list, unticked, with the group's shared things added to it. Spending, comments,
   activity, documents and other people's own packing lists stay behind. Copying someone
   else's public trip never brings any packing.
+- **Search engines:** `/robots.txt` keeps planning pages, the API and private links out, and
+  `/sitemap.xml` lists the site's pages and every public trip (`src/lib/seo.ts`). Unlisted
+  trips are never in it and carry "noindex".
 
 ## Family link
 

@@ -46,3 +46,20 @@ test.describe("someone else's private trip", () => {
     }
   });
 });
+
+test("search engines get a sitemap of public trips only, and planning pages are off limits", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /trips/");
+  expect(robots).toContain("Disallow: /profile");
+  expect(robots).toMatch(/Sitemap: https?:\/\/[^\s]+\/sitemap\.xml/);
+
+  const res = await request.get("/sitemap.xml");
+  expect(res.ok()).toBe(true);
+  const sitemap = await res.text();
+  const { slug: publicSlug } = await queryOne<{ slug: string }>(`SELECT slug FROM "Trip" WHERE visibility = 'PUBLIC' LIMIT 1`);
+  expect(sitemap).toContain(`/t/${publicSlug}</loc>`);
+  for (const hidden of ["UNLISTED", "PRIVATE"]) {
+    const row = await queryOne<{ slug: string }>(`SELECT slug FROM "Trip" WHERE visibility = $1 LIMIT 1`, [hidden]).catch(() => null);
+    if (row) expect(sitemap, `${hidden} trip`).not.toContain(row.slug);
+  }
+});

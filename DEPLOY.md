@@ -66,6 +66,10 @@ and don't change it later: changing it signs everybody out.
    | `NEXT_PUBLIC_MAPTILER_KEY` | from step 5 |
    | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional, step 7 |
    | `ANTHROPIC_API_KEY` | optional |
+   | `LEGAL_NAME`, `LEGAL_EMAIL` | who runs the site, shown on `/privacy` and `/terms` (the live server warns until set) |
+   | `LEGAL_ADDRESS`, `LEGAL_LAW` | optional: a postal address (a business must publish one); whose law applies (default England and Wales) |
+   | `SUPPORT_URL` | optional: your tip page (Ko-fi, Buy Me a Coffee, Stripe…), `https://` only |
+   | `BOOKING_AFFILIATE_ID`, `GETYOURGUIDE_PARTNER_ID` | optional: partner ids, once you've joined their programmes (more in README → Partner links) |
 
    You won't know the exact `*.vercel.app` address until the project exists. Enter your best
    guess, deploy, then correct it under **Settings → Environment Variables** and redeploy.
@@ -130,6 +134,7 @@ On the live site:
 - [ ] Make the trip public: it opens logged out at `/t/...` and appears in Explore for others.
 - [ ] Calendar: subscribe to the trip in Google Calendar (works now that the site is online).
 - [ ] On your phone: Add to Home Screen, open a trip, turn on flight mode, open it again.
+- [ ] Profile → Email and password: change your email; the link arrives at the new address.
 - [ ] Vercel **Logs**: no `[settings]` warnings you didn't expect.
 
 ## Good to know
