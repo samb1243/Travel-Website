@@ -108,7 +108,9 @@ and Open-Meteo a commercial plan; see section 1.
       and the change shows after opening it.
 - [ ] Profile → Signed-in devices: log in on your phone too, then log it out from the computer.
 - [ ] Vercel **Settings → Cron Jobs → Run** on the reminders job: the result shows in Logs,
-      and a trip starting tomorrow gets its "starts tomorrow" email.
+      and a trip starting tomorrow gets its "starts tomorrow" email. Run on 14 December: the job
+      works (200 OK at 14:51 in Logs → Request Logs) but sent nothing, as no trip started the
+      next day. Still to check: the "starts tomorrow" email.
 - [x] Create a trip, find a stop with place search.
 - [ ] Add a booking.
 - [x] Map tab shows MapTiler's map.
