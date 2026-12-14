@@ -243,6 +243,57 @@ async function trim(cache, max, keepUrls = []) {
   for (let i = 0; i < extra && i < removable.length; i++) await cache.delete(removable[i]);
 }
 
+const TRIP_PAGE = /^\/trips\/([A-Za-z0-9_-]+)(?:\/[a-z]+)?$/;
+
+/**
+ * Forgets saved trip pages for trips not in `keep` (the trips `user` can open
+ * now: one deleted, or that they were taken off, goes), plus the tickets and
+ * photos only those pages used. Also tidies the index of pages dropped to
+ * make room. Returns how many pages went.
+ */
+async function forgetTripsExcept(user, keep) {
+  const cache = await caches.open(PAGES_CACHE);
+  if ((await readIndex(cache)).user !== user) return 0; // nothing of theirs saved here
+  const kept = new Set();
+  let removed = 0;
+  for (const req of await cache.keys()) {
+    const path = new URL(req.url).pathname;
+    const m = TRIP_PAGE.exec(path);
+    if (m && !keep.has(m[1])) {
+      await cache.delete(req, { ignoreVary: true });
+      removed++;
+    } else kept.add(path);
+  }
+  await updateIndex((index) => {
+    for (const path of Object.keys(index.pages)) if (!kept.has(path)) delete index.pages[path];
+  });
+  if (removed) {
+    // My trips listed the trip too: save it again, then drop files nothing saved uses
+    try {
+      const res = await fetch("/dashboard", { credentials: "same-origin", cache: "no-store" });
+      if (isHtmlPage(res)) await savePage(self.location.origin + "/dashboard", res, "My trips");
+    } catch {
+      // offline: the next visit to My trips saves it
+    }
+    await forgetUnusedFiles(cache);
+  }
+  return removed;
+}
+
+/** Drops saved tickets and photos that no saved page links to any more */
+async function forgetUnusedFiles(pagesCache) {
+  const used = new Set();
+  for (const req of await pagesCache.keys()) {
+    const res = await pagesCache.match(req, { ignoreVary: true });
+    const html = res ? await res.text() : "";
+    for (const u of html.match(/\/(?:documents|img)\/[a-z0-9]{20,40}/g) || []) used.add(u);
+  }
+  for (const name of [DOCS_CACHE, IMAGES_CACHE]) {
+    const cache = await caches.open(name);
+    for (const req of await cache.keys()) if (!used.has(new URL(req.url).pathname)) await cache.delete(req);
+  }
+}
+
 async function clearSaved() {
   await Promise.all([caches.delete(PAGES_CACHE), caches.delete(IMAGES_CACHE), caches.delete(DOCS_CACHE)]);
   await storeOfflinePage();
@@ -252,6 +303,7 @@ async function clearSaved() {
  * Messages from the page:
  *   { type: "save", user, pages: [{ path, title }] }  keep these pages for offline use
  *   { type: "clear" }                                  forget everything (signing out)
+ *   { type: "keep", user, trips: [id] }                forget saved trips not in the list
  * Replies on the message port with { ok, saved, failed }.
  */
 self.addEventListener("message", (event) => {
@@ -260,6 +312,17 @@ self.addEventListener("message", (event) => {
 
   if (msg.type === "clear") {
     event.waitUntil(clearSaved().then(() => reply({ ok: true })));
+    return;
+  }
+
+  if (msg.type === "keep" && typeof msg.user === "string" && Array.isArray(msg.trips)) {
+    const keep = new Set(msg.trips.filter((id) => typeof id === "string"));
+    event.waitUntil(
+      forgetTripsExcept(msg.user, keep).then(
+        (removed) => reply({ ok: true, removed }),
+        () => reply({ ok: false, removed: 0 }),
+      ),
+    );
     return;
   }
 

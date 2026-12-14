@@ -75,6 +75,15 @@ export function saveForOffline(user: string, pages: OfflinePage[]) {
   return ask<{ ok: boolean; saved: number; failed: number }>({ type: "save", user, pages }, 180_000);
 }
 
+/**
+ * Forgets trips saved on this device that `user` can't open any more (deleted,
+ * or they were taken off it), with their tickets and photos. `trips`: the ids
+ * of every trip they can open.
+ */
+export function forgetOtherTrips(user: string, trips: string[]) {
+  return ask<{ ok: boolean; removed: number }>({ type: "keep", user, trips }, 60_000);
+}
+
 /** Forgets every saved page and photo on this device (used when signing out). */
 export async function clearOffline() {
   // Spending waiting to be sent belongs to this account too

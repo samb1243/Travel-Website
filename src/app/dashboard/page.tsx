@@ -57,6 +57,10 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
         ) : null}
       </div>
 
+      {/* Keeps current and upcoming trips on this device for when there's no signal,
+          and forgets ones you can't open any more */}
+      <OfflineSaver userId={user.id} trips={current.map((t) => ({ id: t.id, title: t.title }))} allTripIds={trips.map((t) => t.id)} />
+
       {trips.length === 0 ? (
         <EmptyState
           icon={LuggageIcon}
@@ -80,8 +84,6 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
         </EmptyState>
       ) : (
         <>
-          {/* Keeps current and upcoming trips on this device for when there's no signal */}
-          <OfflineSaver userId={user.id} trips={current.map((t) => ({ id: t.id, title: t.title }))} />
           {current.length ? <TripGrid title="Upcoming" trips={current} today={today} /> : null}
           {past.length ? <TripGrid title="Past trips" trips={past} today={today} /> : null}
         </>

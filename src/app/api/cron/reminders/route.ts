@@ -3,10 +3,12 @@ import { runReminders } from "@/server/reminders";
 import { cleanWeatherCache } from "@/server/weather";
 import { cleanActivity } from "@/server/activity";
 import { runActivityDigests } from "@/server/activity-digest";
+import { cleanUnusedUploads } from "@/server/uploads";
 
 /**
  * GET /api/cron/reminders: the daily run: booking reminders, then the "what's
- * new" emails for trips planned together, then housekeeping. Vercel Cron calls it once a
+ * new" emails for trips planned together, then housekeeping (old weather,
+ * old activity, photos nothing uses any more). Vercel Cron calls it once a
  * day (vercel.json) with "Authorization: Bearer <CRON_SECRET>". Anyone else
  * is refused. Locally, without CRON_SECRET set, it runs for anyone, so you can
  * trigger it by hand.
@@ -23,5 +25,6 @@ export async function GET(request: Request) {
   const activity = await runActivityDigests();
   await cleanWeatherCache().catch(() => {}); // housekeeping, never fails the run
   await cleanActivity().catch(() => {});
+  await cleanUnusedUploads().catch(() => {}); // photos no trip or profile uses any more
   return Response.json({ ...reminders, activityEmails: activity.emails });
 }

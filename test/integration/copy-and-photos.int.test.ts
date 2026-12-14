@@ -11,7 +11,7 @@ import { setProfilePhoto, updateProfile } from "@/server/actions/profile";
 import { copyTrip } from "@/server/actions/sharing";
 import { getTripBuilderData } from "@/server/trips";
 import type { CurrentUser } from "@/server/session";
-import { saveUpload, UploadError } from "@/server/uploads";
+import { cleanUnusedUploads, saveUpload, UNUSED_UPLOAD_GRACE_MS, UploadError } from "@/server/uploads";
 import { RedirectError } from "./errors";
 import { db, makeTrip, makeUser, SECRET_CODE, signInAs } from "./helpers";
 
@@ -170,5 +170,56 @@ describe("photo uploads", () => {
       const res = await getImage(new Request("http://localhost/img/x"), { params: Promise.resolve({ id }) });
       expect(res.status).toBe(404);
     }
+  });
+});
+
+describe("photos nothing uses any more", () => {
+  const photo = async (userId = owner.id) => (await saveUpload(userId, new Blob([new Uint8Array(await png(20, 20))]))).url;
+  const later = () => new Date(Date.now() + UNUSED_UPLOAD_GRACE_MS + 60_000);
+  const exists = async (url: string) => (await db.upload.count({ where: { id: url.slice(5) } })) === 1;
+
+  it("are deleted once the trip using them is gone, but not while anything still points to them", async () => {
+    const { trip, item } = await makeTrip(owner.id, "PUBLIC");
+    const [cover, itemPhoto, avatar, linked, loose] = await Promise.all([photo(), photo(), photo(), photo(), photo()]);
+    await db.trip.update({ where: { id: trip.id }, data: { coverImageUrl: cover } });
+    await db.item.update({ where: { id: item.id }, data: { imageUrl: itemPhoto } });
+    await db.itemLink.create({ data: { itemId: item.id, label: "Photo", url: linked } });
+    await db.user.update({ where: { id: owner.id }, data: { image: avatar } });
+
+    await cleanUnusedUploads(later());
+    for (const url of [cover, itemPhoto, avatar, linked]) expect(await exists(url)).toBe(true);
+    expect(await exists(loose)).toBe(false);
+
+    // A copy of the public trip keeps using its cover after the original is deleted
+    const copyId = await copyAs(traveller, trip.id);
+    expect((await db.trip.findUniqueOrThrow({ where: { id: copyId } })).coverImageUrl).toBe(cover);
+    await db.trip.delete({ where: { id: trip.id } });
+    await cleanUnusedUploads(later());
+    expect(await exists(cover)).toBe(true);
+    expect(await exists(itemPhoto)).toBe(await db.item.count({ where: { imageUrl: itemPhoto } }).then((n) => n > 0));
+    expect(await exists(linked)).toBe(await db.itemLink.count({ where: { url: linked } }).then((n) => n > 0));
+
+    await db.trip.delete({ where: { id: copyId } });
+    await cleanUnusedUploads(later());
+    expect(await exists(cover)).toBe(false);
+    expect(await exists(avatar)).toBe(true);
+  });
+
+  it("gives a new upload time to be saved onto a trip first", async () => {
+    const fresh = await photo();
+    await cleanUnusedUploads(new Date(Date.now() + UNUSED_UPLOAD_GRACE_MS - 60_000));
+    expect(await exists(fresh)).toBe(true);
+    await cleanUnusedUploads(later());
+    expect(await exists(fresh)).toBe(false);
+  });
+
+  it("works through more photos than one batch", async () => {
+    const row = { userId: owner.id, contentType: "image/webp", bytes: new Uint8Array([1]), width: 1, height: 1 };
+    await db.upload.createMany({ data: Array.from({ length: 520 }, () => row) });
+    // (straight into the database: saveUpload's daily limit would refuse this many)
+    const kept = `/img/${(await db.upload.create({ data: row, select: { id: true } })).id}`;
+    await db.user.update({ where: { id: owner.id }, data: { image: kept } });
+    expect(await cleanUnusedUploads(later())).toBeGreaterThanOrEqual(520);
+    expect(await db.upload.count({ where: { userId: owner.id } })).toBe(1);
   });
 });

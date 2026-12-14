@@ -27,3 +27,47 @@ test("an upcoming trip opens offline", async ({ page, context }) => {
   await expect(page.getByRole("checkbox").first()).toBeVisible();
   await context.setOffline(false);
 });
+
+test("a deleted trip is forgotten on this device", async ({ page }) => {
+  const savedTrips = () =>
+    page.evaluate(async () => {
+      const cache = await caches.open("wayfold-pages-v1");
+      const index = (await (await cache.match("/__offline-index"))?.json()) as { pages: Record<string, unknown> } | undefined;
+      const pages = Object.keys(index?.pages ?? {});
+      const cached = (await cache.keys()).map((r) => new URL(r.url).pathname);
+      return { pages, cached };
+    });
+
+  // A new upcoming trip, saved for offline use
+  await page.goto("/trips/new");
+  await page.getByLabel("Trip name").fill("Gone tomorrow");
+  await page.getByText("City break", { exact: true }).click();
+  const soon = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByLabel("Start").fill(soon);
+  await page.getByLabel("End").fill(soon);
+  await page.getByRole("button", { name: "Create trip" }).click();
+  await page.waitForURL(/\/trips\/(?!new$)[a-z0-9]+$/);
+  const tripPath = new URL(page.url()).pathname;
+
+  await page.goto("/dashboard");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.getByRole("button", { name: "Update now" }).click();
+  await expect(page.getByText(/updated just now/)).toBeVisible({ timeout: 30_000 });
+  await expect.poll(async () => (await savedTrips()).cached).toContain(tripPath);
+
+  // Deleted: gone from this device the next time My trips opens
+  await page.goto(`${tripPath}/edit`);
+  await page.getByRole("button", { name: "Delete trip" }).click();
+  await page.getByRole("button", { name: "Delete for good" }).click();
+  await page.waitForURL(/\/dashboard$/);
+  await page.reload();
+  await expect
+    .poll(async () => {
+      const { pages, cached } = await savedTrips();
+      return [...pages, ...cached].filter((p) => p.startsWith(tripPath));
+    }, { timeout: 30_000 })
+    .toEqual([]);
+  // Other trips stay saved
+  expect((await savedTrips()).cached.some((p) => p.startsWith("/trips/"))).toBe(true);
+});

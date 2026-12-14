@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { CloudDownloadIcon, Loader2Icon, WifiOffIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { plural } from "@/lib/format";
-import { offlinePagesFor, offlineSavingOn, offlineSupported, readOfflineIndex, RESAVE_AFTER_MS, saveForOffline, savedTripsFrom } from "@/lib/offline";
+import { forgetOtherTrips, offlinePagesFor, offlineSavingOn, offlineSupported, readOfflineIndex, RESAVE_AFTER_MS, saveForOffline, savedTripsFrom } from "@/lib/offline";
 
 type Status = { saving: boolean; trips: number; savedAt: number | null; failed: number };
 
@@ -19,13 +19,14 @@ const ago = (ms: number) => {
 /**
  * On My trips: keeps your current and upcoming trips saved on this device for
  * offline use, refreshing them in the background, and says how fresh they are.
+ * Trips you can no longer open (`allTripIds` leaves them out) are forgotten.
  */
-export function OfflineSaver({ userId, trips }: { userId: string; trips: { id: string; title: string }[] }) {
+export function OfflineSaver({ userId, trips, allTripIds }: { userId: string; trips: { id: string; title: string }[]; allTripIds: string[] }) {
   const [status, setStatus] = useState<Status | null>(null);
   // The latest props, for the save that runs once after the page loads
-  const latest = useRef({ userId, trips });
+  const latest = useRef({ userId, trips, allTripIds });
   useEffect(() => {
-    latest.current = { userId, trips };
+    latest.current = { userId, trips, allTripIds };
   });
 
   async function readStatus(failed = 0) {
@@ -47,10 +48,12 @@ export function OfflineSaver({ userId, trips }: { userId: string; trips: { id: s
   useEffect(() => {
     // No service worker yet (first visit, or development): nothing to show
     if (!offlineSupported() || !navigator.serviceWorker.controller) return;
-    // Switched off for this device in Settings → Trips on this device
-    if (!offlineSavingOn()) return;
     let cancelled = false;
     void (async () => {
+      // Deleted trips, or ones you were taken off: not kept here any more
+      await forgetOtherTrips(latest.current.userId, latest.current.allTripIds).catch(() => null);
+      // Switched off for this device in Settings → Trips on this device
+      if (cancelled || !offlineSavingOn()) return;
       const index = await readStatus();
       if (!cancelled && (!index?.savedAt || Date.now() - index.savedAt > RESAVE_AFTER_MS)) await save();
     })();

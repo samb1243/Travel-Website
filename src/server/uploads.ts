@@ -55,3 +55,48 @@ export async function getUpload(id: string) {
   if (!/^[a-z0-9]{20,40}$/.test(id)) return null;
   return db.upload.findUnique({ where: { id }, select: { bytes: true, contentType: true } });
 }
+
+/**
+ * Photos nothing uses any more are deleted after this long. Uploading happens
+ * before the form is saved, so a photo isn't on a trip yet for a moment (or
+ * for longer, if someone leaves a form open).
+ */
+export const UNUSED_UPLOAD_GRACE_MS = 2 * 24 * 60 * 60 * 1000;
+
+/**
+ * Daily housekeeping: deletes uploaded photos that no trip cover, booking photo,
+ * booking link or profile photo points to any more, e.g. after a trip is
+ * deleted or a photo replaced. Copies of a public trip keep using its photos,
+ * so a photo goes only once nothing at all points to it. Returns how many went.
+ */
+export async function cleanUnusedUploads(now = new Date()): Promise<number> {
+  const before = new Date(now.getTime() - UNUSED_UPLOAD_GRACE_MS);
+  let deleted = 0;
+  let cursor: string | undefined;
+  for (;;) {
+    const batch = await db.upload.findMany({
+      where: { createdAt: { lt: before }, ...(cursor ? { id: { gt: cursor } } : {}) },
+      select: { id: true },
+      orderBy: { id: "asc" },
+      take: 500,
+    });
+    if (batch.length === 0) return deleted;
+    cursor = batch[batch.length - 1].id;
+
+    const urls = batch.map((u) => `/img/${u.id}`);
+    const [trips, items, links, users] = await Promise.all([
+      db.trip.findMany({ where: { coverImageUrl: { in: urls } }, select: { coverImageUrl: true } }),
+      db.item.findMany({ where: { imageUrl: { in: urls } }, select: { imageUrl: true } }),
+      db.itemLink.findMany({ where: { url: { in: urls } }, select: { url: true } }),
+      db.user.findMany({ where: { image: { in: urls } }, select: { image: true } }),
+    ]);
+    const used = new Set<string | null>([
+      ...trips.map((t) => t.coverImageUrl),
+      ...items.map((i) => i.imageUrl),
+      ...links.map((l) => l.url),
+      ...users.map((u) => u.image),
+    ]);
+    const unused = batch.filter((u) => !used.has(`/img/${u.id}`)).map((u) => u.id);
+    if (unused.length) deleted += (await db.upload.deleteMany({ where: { id: { in: unused }, createdAt: { lt: before } } })).count;
+  }
+}

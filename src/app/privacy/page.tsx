@@ -155,7 +155,8 @@ export default function PrivacyPage() {
           <li>One cookie keeps you logged in. It&apos;s essential, so there&apos;s nothing to accept or reject.</li>
           <li>
             Your device also stores your light or dark choice, your colours, trips you save for offline use, and spending you add while
-            offline, until it&apos;s sent. These never leave your device except to save your own data.
+            offline, until it&apos;s sent. These never leave your device except to save your own data. Saved trips you delete, or are taken
+            off, are removed from the device the next time you open My trips.
           </li>
           <li>No advertising, analytics or tracking cookies, so there&apos;s no cookie banner.</li>
         </ul>
@@ -164,6 +165,10 @@ export default function PrivacyPage() {
       <LegalSection title="How long we keep it">
         <ul>
           <li>Your account and trips: until you delete them.</li>
+          <li>
+            Photos you upload: while a trip, booking or your profile uses them. Once nothing does (say, after you delete the trip or
+            change the photo), they&apos;re deleted within a few days.
+          </li>
           <li>Sign-in records: until you log out or they expire (30 days).</li>
           <li>The activity list on trips: one year. Records of emails sent: about 13 months.</li>
           <li>
