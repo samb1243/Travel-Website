@@ -46,8 +46,10 @@ and Open-Meteo a commercial plan; see section 1.
 - [x] **Search engines:** `/robots.txt` keeps planning pages, the API and private links out;
       `/sitemap.xml` lists the home page, Explore, sign-up, the legal pages and public trips
       (never unlisted or private ones).
-- [ ] Add the site to Google Search Console and submit
-      `https://www.wayfold.site/sitemap.xml`.
+- [x] Add the site to Google Search Console and submit
+      `https://www.wayfold.site/sitemap.xml`. Done 14 December: a Domain property for
+      wayfold.site (covers www and every page), verified by a TXT record in Vercel's DNS for
+      the domain. Keep that record, or Search Console loses the verification.
 - [x] Every test passes on the final code (lint, types, unit, integration, browser).
 
 ## 3. Accounts and settings
