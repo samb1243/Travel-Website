@@ -4,10 +4,12 @@
 // set, the pages show a visible placeholder and the live server warns.
 // Pure (unit-tested).
 
+import { supportLinkFrom } from "@/lib/support";
+
 type Env = Record<string, string | undefined>;
 
 /** Bump these when the wording changes in a way people should know about */
-export const PRIVACY_UPDATED = "5 December 2026";
+export const PRIVACY_UPDATED = "14 December 2026";
 export const TERMS_UPDATED = "5 December 2026";
 
 export type Operator = {
@@ -50,7 +52,7 @@ export const SUBPROCESSORS = [
     name: "Neon",
     purpose: "Database",
     data: "Your account and everything you save: trips, bookings, documents, photos, comments, spending",
-    where: "Region chosen at setup",
+    where: "Region chosen at setup", // replaced by the real one in subprocessorsFor
     when: "Always",
     href: "https://neon.com/privacy-policy",
   },
@@ -93,6 +95,7 @@ export const SUBPROCESSORS = [
     where: "USA",
     when: 'Only when you press "Read it with Claude"',
     href: "https://www.anthropic.com/legal/privacy",
+    only: "claude",
   },
   {
     name: "Google",
@@ -101,8 +104,62 @@ export const SUBPROCESSORS = [
     where: "USA and worldwide",
     when: "Only if you sign in with Google",
     href: "https://policies.google.com/privacy",
+    only: "google",
   },
 ] as const;
+
+export type Subprocessor = (typeof SUBPROCESSORS)[number];
+
+/** Optional features that send data to another company, each on only once it's set up */
+export type OptionalServices = { google: boolean; claude: boolean; tips: boolean };
+
+export function optionalServicesFrom(env: Env): OptionalServices {
+  const set = (k: string) => Boolean(env[k]?.trim());
+  return {
+    google: set("GOOGLE_CLIENT_ID") && set("GOOGLE_CLIENT_SECRET"),
+    claude: set("ANTHROPIC_API_KEY"),
+    tips: supportLinkFrom(env) !== null,
+  };
+}
+
+// Neon's regions (from the database address), as a reader would name them
+const NEON_REGIONS: Record<string, string> = {
+  "aws-eu-west-2": "UK (London)",
+  "aws-eu-central-1": "Germany (Frankfurt)",
+  "azure-gwc": "Germany (Frankfurt)",
+  "aws-us-east-1": "USA",
+  "aws-us-east-2": "USA",
+  "aws-us-west-2": "USA",
+  "azure-eastus2": "USA",
+  "azure-westus3": "USA",
+  "aws-ap-southeast-1": "Singapore",
+  "aws-ap-southeast-2": "Australia",
+  "aws-sa-east-1": "Brazil",
+};
+
+/** Where the database is, read from its address; null if it isn't a known Neon region */
+export function databaseRegionFrom(env: Env): string | null {
+  let host: string;
+  try {
+    host = new URL(env.DATABASE_URL ?? "").hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+  const m = host.match(/\.([a-z0-9-]+)\.(aws|azure)\.neon\.tech$/);
+  return m ? (NEON_REGIONS[`${m[2]}-${m[1]}`] ?? null) : null;
+}
+
+/**
+ * The services list as it applies to this site: optional ones only once
+ * they're set up, and the database's real region.
+ */
+export function subprocessorsFor(env: Env): Subprocessor[] {
+  const on = optionalServicesFrom(env);
+  const region = databaseRegionFrom(env);
+  return SUBPROCESSORS.filter((s) => !("only" in s) || on[s.only]).map((s) =>
+    s.name === "Neon" && region ? { ...s, where: region } : s,
+  ) as Subprocessor[];
+}
 
 /** Open-source work and data the site uses that asks for a credit */
 export const CREDITS = [

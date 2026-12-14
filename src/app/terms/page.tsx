@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLine, LegalPage, LegalSection } from "@/components/legal";
 import { APP_NAME } from "@/lib/brand";
-import { CREDITS, operatorFrom, TERMS_UPDATED } from "@/lib/legal";
+import { CREDITS, operatorFrom, optionalServicesFrom, TERMS_UPDATED } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Terms of use",
@@ -13,6 +13,7 @@ const linkClass = "font-medium underline underline-offset-2";
 
 export default function TermsPage() {
   const operator = operatorFrom(process.env);
+  const { tips } = optionalServicesFrom(process.env);
   return (
     <LegalPage
       title="Terms of use"
@@ -34,10 +35,12 @@ export default function TermsPage() {
           <li>You need to be 13 or older.</li>
           <li>Keep your password to yourself. You&apos;re responsible for what happens in your account.</li>
           <li>{APP_NAME} is free. If we ever add paid features, we&apos;ll tell you the price and terms before you pay for anything.</li>
-          <li>
-            Tips (&ldquo;Support {APP_NAME}&rdquo;) are optional one-off gifts towards running the site. They don&apos;t buy features or
-            change how your account is treated, and are paid on the tip site, under its terms.
-          </li>
+          {tips && (
+            <li>
+              Tips (&ldquo;Support {APP_NAME}&rdquo;) are optional one-off gifts towards running the site. They don&apos;t buy features or
+              change how your account is treated, and are paid on the tip site, under its terms.
+            </li>
+          )}
           <li>You can delete your account any time in Profile → Download or delete.</li>
         </ul>
       </LegalSection>

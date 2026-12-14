@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLine, LegalPage, LegalSection } from "@/components/legal";
 import { APP_NAME } from "@/lib/brand";
-import { operatorFrom, PRIVACY_UPDATED, SUBPROCESSORS } from "@/lib/legal";
+import { operatorFrom, optionalServicesFrom, PRIVACY_UPDATED, subprocessorsFor } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -13,6 +13,8 @@ const linkClass = "font-medium underline underline-offset-2";
 
 export default function PrivacyPage() {
   const operator = operatorFrom(process.env);
+  // Optional services (Google sign-in, Claude, tips) appear only once they're set up
+  const on = optionalServicesFrom(process.env);
   return (
     <LegalPage
       title="Privacy policy"
@@ -94,7 +96,7 @@ export default function PrivacyPage() {
       <LegalSection id="subprocessors" title="Services that handle data for us">
         <p>These companies process data on our behalf, only to provide their part of the service:</p>
         <ul className="!list-none divide-y rounded-xl border !pl-0">
-          {SUBPROCESSORS.map((s) => (
+          {subprocessorsFor(process.env).map((s) => (
             <li key={s.name} className="grid gap-1 p-4 sm:grid-cols-[11rem_1fr] sm:gap-4">
               <div>
                 <a href={s.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
@@ -127,19 +129,25 @@ export default function PrivacyPage() {
             </Link>{" "}
             (marked Ad) contain only a place and dates. The partner sees your visit once you open one.
           </li>
-          <li>
-            If you leave a tip, you pay on the tip site (such as Ko-fi or Stripe), which handles your payment details under its own privacy
-            policy. We never see your card details. The tip site may pass on your name, email and any message you leave; we use them only to say
-            thanks and keep tax records, and don&apos;t link them to your Wayfold account.
-          </li>
+          {on.tips && (
+            <li>
+              If you leave a tip, you pay on the tip site (such as Ko-fi or Stripe), which handles your payment details under its own privacy
+              policy. We never see your card details. The tip site may pass on your name, email and any message you leave; we use them only to say
+              thanks and keep tax records, and don&apos;t link them to your Wayfold account.
+            </li>
+          )}
         </ul>
       </LegalSection>
 
       <LegalSection title="AI">
-        <p>
-          We never use your data to train AI. Booking emails go to Anthropic&apos;s Claude only when you press &ldquo;Read it with
-          Claude&rdquo;, and only that one email; Anthropic&apos;s commercial terms don&apos;t allow it to train its models on what we send.
-        </p>
+        {on.claude ? (
+          <p>
+            We never use your data to train AI. Booking emails go to Anthropic&apos;s Claude only when you press &ldquo;Read it with
+            Claude&rdquo;, and only that one email; Anthropic&apos;s commercial terms don&apos;t allow it to train its models on what we send.
+          </p>
+        ) : (
+          <p>We never use your data to train AI, and we don&apos;t send it to any AI service.</p>
+        )}
       </LegalSection>
 
       <LegalSection title="Cookies and storage on your device">

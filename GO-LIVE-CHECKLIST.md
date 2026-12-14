@@ -63,9 +63,11 @@ and Open-Meteo a commercial plan; see section 1.
       sending-only API key; set `RESEND_API_KEY` and `EMAIL_FROM` in Vercel, redeploy.
 - [x] **MapTiler** (maps), step 5: create a key, restrict it to your site's address; set
       `NEXT_PUBLIC_MAPTILER_KEY` in Vercel, redeploy.
-- [ ] **`NOMINATIM_USER_AGENT`**: `Wayfold (https://www.wayfold.site)` or a contact email.
-      It was first set to the vercel.app address: check it's been updated.
-- [ ] **MapTiler allowed origins:** `www.wayfold.site` and `wayfold.site` only.
+- [x] **`NOMINATIM_USER_AGENT`**: `Wayfold (https://www.wayfold.site)` or a contact email.
+      Saved as a Secret, so it can't be read back; it was changed at the same time as
+      `BETTER_AUTH_URL` moved to www.wayfold.site.
+- [x] **MapTiler allowed origins:** `www.wayfold.site` and `wayfold.site` only (tested: other
+      sites and requests without a referrer get 403).
 - [x] **Database SSL warning** in the logs: the app now asks for `sslmode=verify-full`
       itself (`src/lib/db-url.ts`), so Neon's strings can stay as they are.
 - [x] **Old address:** `travel-website-beta-puce.vercel.app` redirects (308) to
@@ -88,9 +90,10 @@ and Open-Meteo a commercial plan; see section 1.
 
 ## 4. Legal
 
-- [ ] Read `/privacy` and `/terms` on the live site: no highlighted "[not set yet]" left.
-- [ ] Check the list of services on `/privacy` matches what you actually signed up for
-      (regions, and optional ones like Google, Claude, tips and partners).
+- [x] Read `/privacy` and `/terms` on the live site: no highlighted "[not set yet]" left.
+- [x] Check the list of services on `/privacy` matches what you actually signed up for.
+      Google sign-in, Claude and tips now appear on `/privacy` and `/terms` only once they're set
+      up, and Neon's region is read from `DATABASE_URL`. Set one up later: redeploy, then check.
 - [ ] Have a lawyer look over both pages. They're a careful starting point, not legal advice.
 - [ ] UK: check whether you must pay the ICO data protection fee (most people processing
       personal data for a service do; from about £50 a year).
