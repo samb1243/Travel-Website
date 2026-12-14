@@ -1,6 +1,7 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { withVerifiedSsl } from "@/lib/db-url";
 
 // Reuse one client across hot reloads in development so we don't exhaust
 // Postgres connections.
@@ -11,7 +12,7 @@ function createClient() {
   if (!connectionString) {
     throw new Error("DATABASE_URL is not set. Copy .env.example to .env.");
   }
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString: withVerifiedSsl(connectionString) }) });
 }
 
 export const db = globalForPrisma.prisma ?? createClient();

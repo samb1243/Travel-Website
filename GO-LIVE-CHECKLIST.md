@@ -67,8 +67,8 @@ and Open-Meteo a commercial plan; see section 1.
 - [ ] **`NOMINATIM_USER_AGENT`**: `Wayfold (https://www.wayfold.site)` or a contact email.
       It was first set to the vercel.app address: check it's been updated.
 - [ ] **MapTiler allowed origins:** `www.wayfold.site` and `wayfold.site` only.
-- [ ] **Database SSL warning** in the logs: change `?sslmode=require` to
-      `?sslmode=verify-full` at the end of `DATABASE_URL` and `DIRECT_URL`, then redeploy.
+- [x] **Database SSL warning** in the logs: the app now asks for `sslmode=verify-full`
+      itself (`src/lib/db-url.ts`), so Neon's strings can stay as they are.
 - [ ] **Old address:** in Vercel **Domains**, redirect `travel-website-beta-puce.vercel.app`
       to `www.wayfold.site`.
 - [x] **Your domain**, step 6: add it in Vercel; update `BETTER_AUTH_URL`,
