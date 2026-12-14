@@ -320,6 +320,21 @@
 .dark .route-map .leaflet-control-attribution a {
   color: var(--foreground);
 }
+/* MapTiler's logo (its free plan requires it). Its dark lettering needs a light
+   backing on the dusk-tinted dark-mode tiles. */
+.route-map .map-logo {
+  display: block;
+  line-height: 0;
+}
+.route-map .map-logo img {
+  height: 20px;
+  width: auto;
+}
+.dark .route-map .map-logo {
+  padding: 3px 5px;
+  border-radius: 6px;
+  background: color-mix(in oklch, white 85%, transparent);
+}
 .route-map .leaflet-control-zoom a {
   width: 36px;
   height: 36px;

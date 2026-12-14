@@ -57,6 +57,24 @@ export function RouteMap({
       });
       mapRef.current = map;
       L.tileLayer(TILES.url, { maxZoom: TILES.maxZoom, attribution: TILES.attribution }).addTo(map);
+      if (TILES.logo) {
+        // The tile provider's logo, as its free plan requires (bottom left, clear of the credits)
+        const { href, src, alt } = TILES.logo;
+        const logo = new L.Control({ position: "bottomleft" });
+        logo.onAdd = () => {
+          const link = L.DomUtil.create("a", "map-logo");
+          link.href = href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          const img = L.DomUtil.create("img", "", link);
+          img.src = src;
+          img.alt = alt;
+          img.height = 20;
+          L.DomEvent.disableClickPropagation(link);
+          return link;
+        };
+        logo.addTo(map);
+      }
 
       const latLngs = points.map((p) => L.latLng(p.lat, p.lng));
       if (latLngs.length > 1) {

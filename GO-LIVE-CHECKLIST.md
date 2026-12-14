@@ -88,7 +88,25 @@ and Open-Meteo a commercial plan; see section 1.
       set `BOOKING_AFFILIATE_ID` and `GETYOURGUIDE_PARTNER_ID`, and `PARTNER_<KIND>_URL` /
       `_NAME` for flights, trains and buses or eSIMs (README → Partner links). Read each
       programme's terms on labelling links.
-- [ ] Check each service's free-tier limits and terms against how you'll use it.
+- [x] Check each service's free-tier limits and terms against how you'll use it. Checked 14
+      December (what runs out first, and what happens):
+      - **Neon** (1 GB storage, 100 compute hours a month, up to 2 CU): compute runs whenever the
+        site is in use and sleeps after 5 idle minutes; roughly 13 hours of use a day at the
+        smallest size. Photos and tickets are stored in the database: about 3,000 to 5,000
+        photos fit in 1 GB (34 MB used so far). Out of compute: the site is down until next month.
+      - **Resend** (100 emails a day, 3,000 a month): reminders all go at 07:00, so this is the
+        first limit to hit as people join. Emails over the cap are refused and not retried.
+      - **MapTiler** (100,000 requests a month, non-commercial): a map view is 10 to 16 tile
+        requests, so about 6,000 to 10,000 map views. Over: maps stop until next month. The free
+        plan needs the MapTiler logo, linking to maptiler.com, on every map (added).
+      - **Vercel Hobby** (non-commercial; 1 million requests, 4 CPU hours, 100 GB a month):
+        plenty for now. Over: the site is paused for up to 30 days. Photos are cached by the CDN.
+      - **Open-Meteo** (under 10,000 calls a day, non-commercial) and **Nominatim** (1 search a
+        second for the whole site): fine at this size; both cached.
+      - **ExchangeRate-API** (open access, free for commercial use too): needs a "Rates By
+        Exchange Rate API" link on the pages that use its rates (added to the footer of every page).
+      - Going commercial (tips, partner ids) means Vercel Pro, Open-Meteo's and MapTiler's paid
+        plans. Watch Neon and Resend usage first; they're the ones to upgrade as people join.
 
 ## 4. Legal
 
