@@ -17,8 +17,7 @@ Wayfold is live at **https://www.wayfold.site** (`wayfold.site` redirects there)
 | Resend | `wayfold.site` verified (Ireland), sending as `Wayfold <hello@wayfold.site>` |
 | MapTiler | Key in `NEXT_PUBLIC_MAPTILER_KEY` |
 
-The old `travel-website-beta-puce.vercel.app` address still serves the site, but logging in
-only works on www.wayfold.site.
+The old `travel-website-beta-puce.vercel.app` address redirects there.
 
 Rough cost to start: a domain (about £10 a year). Everything else has a free tier, but once
 the site earns anything (tips or partner links), Vercel needs its Pro plan (about $20 a month)
@@ -69,8 +68,8 @@ and Open-Meteo a commercial plan; see section 1.
 - [ ] **MapTiler allowed origins:** `www.wayfold.site` and `wayfold.site` only.
 - [x] **Database SSL warning** in the logs: the app now asks for `sslmode=verify-full`
       itself (`src/lib/db-url.ts`), so Neon's strings can stay as they are.
-- [ ] **Old address:** in Vercel **Domains**, redirect `travel-website-beta-puce.vercel.app`
-      to `www.wayfold.site`.
+- [x] **Old address:** `travel-website-beta-puce.vercel.app` redirects (308) to
+      `www.wayfold.site`, keeping the path.
 - [x] **Your domain**, step 6: add it in Vercel; update `BETTER_AUTH_URL`,
       `NOMINATIM_USER_AGENT`, MapTiler's allowed origins (and Google's redirect address).
 - [ ] **Google sign-in** (optional), step 7: redirect URI
