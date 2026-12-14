@@ -5,6 +5,21 @@ most steps need your own accounts, so only you can do them. Full instructions fo
 service are in [DEPLOY.md](DEPLOY.md) (step numbers below match). Keep every key and password
 in a password manager, never in a file in the repo.
 
+## Live now (14 December 2026)
+
+Wayfold is live at **https://www.wayfold.site** (`wayfold.site` redirects there).
+
+| Service | Set up as |
+| ------- | --------- |
+| Vercel | Team `wayfold`, project `travel-website`, Hobby plan, functions in London (`lhr1`) |
+| Neon | Project `wayfold`, London (`aws-eu-west-2`), Free plan, database `neondb` |
+| Domain | `wayfold.site`, bought through Vercel (Vercel DNS) |
+| Resend | `wayfold.site` verified (Ireland), sending as `Wayfold <hello@wayfold.site>` |
+| MapTiler | Key in `NEXT_PUBLIC_MAPTILER_KEY` |
+
+The old `travel-website-beta-puce.vercel.app` address still serves the site, but logging in
+only works on www.wayfold.site.
+
 Rough cost to start: a domain (about £10 a year). Everything else has a free tier, but once
 the site earns anything (tips or partner links), Vercel needs its Pro plan (about $20 a month)
 and Open-Meteo a commercial plan; see section 1.
@@ -13,12 +28,12 @@ and Open-Meteo a commercial plan; see section 1.
 
 - [ ] **The name:** check "Wayfold" isn't taken where you launch: a trademark search (UK IPO,
       EUIPO, USPTO), the domain, and app store and social names. Changing it later is far harder.
-- [ ] **Who runs it:** you as a person, or a business. It goes on the privacy policy and terms
+- [x] **Who runs it:** you as a person, or a business. It goes on the privacy policy and terms
       (`LEGAL_NAME`, `LEGAL_EMAIL`; a business also needs `LEGAL_ADDRESS`).
 - [ ] **Earning or not at launch:** tips and partner links are commercial use. Then Vercel
       Hobby (non-commercial) isn't enough: plan on Pro, and Open-Meteo's commercial plan. Or
       launch without them (leave `SUPPORT_URL` and the partner ids unset) and add them later.
-- [ ] **Buy the domain** (any registrar, or through Vercel). Email needs one: without it,
+- [x] **Buy the domain** (`wayfold.site`) through Vercel. Email needs one: without it,
       password resets, reminders and "change email" can't be sent.
 
 ## 2. Code (done, 12 December 2026)
@@ -29,27 +44,34 @@ and Open-Meteo a commercial plan; see section 1.
       run `npm audit` again before launch.
 - [x] **Search engines:** `/robots.txt` keeps planning pages, the API and private links out;
       `/sitemap.xml` lists the home page, Explore, sign-up, the legal pages and public trips
-      (never unlisted or private ones). Once live, add the site to Google Search Console and
-      submit `https://your-site/sitemap.xml`.
+      (never unlisted or private ones).
+- [ ] Add the site to Google Search Console and submit
+      `https://www.wayfold.site/sitemap.xml`.
 - [x] Every test passes on the final code (lint, types, unit, integration, browser).
 
 ## 3. Accounts and settings
 
-- [ ] **Neon** (database), step 1: create a project in the region nearest your users; copy the
+- [x] **Neon** (database), step 1: create a project in the region nearest your users; copy the
       pooled connection string (`DATABASE_URL`) and the direct one (`DIRECT_URL`).
-- [ ] **Secrets**, step 2: generate a new `BETTER_AUTH_SECRET` for the live site (PowerShell
+- [x] **Secrets**, step 2: generate a new `BETTER_AUTH_SECRET` for the live site (PowerShell
       command in DEPLOY.md). Never reuse the local one; never change it later. Make a second
       one the same way for `CRON_SECRET` (daily reminder emails).
-- [ ] **Vercel** (the site), step 3: sign in with GitHub, import `samb1243/Travel-Website`, add
+- [x] **Vercel** (the site), step 3: sign in with GitHub, import `samb1243/Travel-Website`, add
       the settings for Production (table in DEPLOY.md, including `LEGAL_NAME` and
       `LEGAL_EMAIL`), deploy. Then fix `BETTER_AUTH_URL` to the real address and redeploy. Set
       the functions region to match Neon's.
-- [ ] **Resend** (email), step 4: add and verify your domain (DNS records), create a
+- [x] **Resend** (email), step 4: add and verify your domain (DNS records), create a
       sending-only API key; set `RESEND_API_KEY` and `EMAIL_FROM` in Vercel, redeploy.
-- [ ] **MapTiler** (maps), step 5: create a key, restrict it to your site's address; set
+- [x] **MapTiler** (maps), step 5: create a key, restrict it to your site's address; set
       `NEXT_PUBLIC_MAPTILER_KEY` in Vercel, redeploy.
-- [ ] **`NOMINATIM_USER_AGENT`**: `Wayfold (https://your-site)` or a contact email.
-- [ ] **Your domain**, step 6: add it in Vercel; update `BETTER_AUTH_URL`,
+- [ ] **`NOMINATIM_USER_AGENT`**: `Wayfold (https://www.wayfold.site)` or a contact email.
+      It was first set to the vercel.app address: check it's been updated.
+- [ ] **MapTiler allowed origins:** `www.wayfold.site` and `wayfold.site` only.
+- [ ] **Database SSL warning** in the logs: change `?sslmode=require` to
+      `?sslmode=verify-full` at the end of `DATABASE_URL` and `DIRECT_URL`, then redeploy.
+- [ ] **Old address:** in Vercel **Domains**, redirect `travel-website-beta-puce.vercel.app`
+      to `www.wayfold.site`.
+- [x] **Your domain**, step 6: add it in Vercel; update `BETTER_AUTH_URL`,
       `NOMINATIM_USER_AGENT`, MapTiler's allowed origins (and Google's redirect address).
 - [ ] **Google sign-in** (optional), step 7: redirect URI
       `https://your-site/api/auth/callback/google`; set both Google settings. Move the OAuth
@@ -78,22 +100,25 @@ and Open-Meteo a commercial plan; see section 1.
 
 ## 5. Check the live site (step 8)
 
-- [ ] Sign up (the terms box is required), log out, log in.
-- [ ] Forgot password: the email arrives (check spam the first time) and the link works.
+- [x] Sign up (the terms box is required), log out, log in.
+- [x] Forgot password: the email arrives (check spam the first time) and the link works.
 - [ ] Profile → Email and password: change your email; the link arrives at the new address
       and the change shows after opening it.
 - [ ] Profile → Signed-in devices: log in on your phone too, then log it out from the computer.
 - [ ] Vercel **Settings → Cron Jobs → Run** on the reminders job: the result shows in Logs,
       and a trip starting tomorrow gets its "starts tomorrow" email.
-- [ ] Create a trip, find a stop with place search, add a booking.
-- [ ] Map tab shows MapTiler's map with its credit; a trip shows its weather.
+- [x] Create a trip, find a stop with place search.
+- [ ] Add a booking.
+- [x] Map tab shows MapTiler's map.
+- [ ] A trip shows its weather.
 - [ ] Upload a photo.
 - [ ] Make a trip public: opens logged out at `/t/…`, appears in Explore for others. Share the
       link in a messaging app and check the preview.
 - [ ] Subscribe to a trip's calendar in Google Calendar.
 - [ ] Phone: Add to Home Screen, open a trip, flight mode on, open it again.
 - [ ] Profile → Download or delete: download your data; delete a test account.
-- [ ] Vercel Logs: no unexpected `[settings]` warnings.
+- [x] Vercel Logs: no unexpected `[settings]` warnings (none since the MapTiler redeploy).
+- [x] `/robots.txt` and `/sitemap.xml` use the live address; private pages redirect to log in.
 
 ## 6. Launch day and after
 
