@@ -27,11 +27,13 @@ and Open-Meteo a commercial plan; see section 1.
 
 - [ ] **The name:** check "Wayfold" isn't taken where you launch: a trademark search (UK IPO,
       EUIPO, USPTO), the domain, and app store and social names. Changing it later is far harder.
+      Decided 14 December: trademark it later.
 - [x] **Who runs it:** you as a person, or a business. It goes on the privacy policy and terms
       (`LEGAL_NAME`, `LEGAL_EMAIL`; a business also needs `LEGAL_ADDRESS`).
-- [ ] **Earning or not at launch:** tips and partner links are commercial use. Then Vercel
+- [x] **Earning or not at launch:** tips and partner links are commercial use. Then Vercel
       Hobby (non-commercial) isn't enough: plan on Pro, and Open-Meteo's commercial plan. Or
       launch without them (leave `SUPPORT_URL` and the partner ids unset) and add them later.
+      Decided 14 December: launch without; add tips and partner ids once there's a following.
 - [x] **Buy the domain** (`wayfold.site`) through Vercel. Email needs one: without it,
       password resets, reminders and "change email" can't be sent.
 
@@ -107,17 +109,18 @@ and Open-Meteo a commercial plan; see section 1.
 - [ ] Profile → Email and password: change your email; the link arrives at the new address
       and the change shows after opening it.
 - [ ] Profile → Signed-in devices: log in on your phone too, then log it out from the computer.
-- [ ] Vercel **Settings → Cron Jobs → Run** on the reminders job: the result shows in Logs,
-      and a trip starting tomorrow gets its "starts tomorrow" email. Run on 14 December: the job
-      works (200 OK at 14:51 in Logs → Request Logs) but sent nothing, as no trip started the
-      next day. Still to check: the "starts tomorrow" email.
+- [x] Vercel **Settings → Cron Jobs → Run** on the reminders job: the result shows in Logs
+      (**Request Logs**: the job prints nothing), and a trip starting tomorrow gets its "starts
+      tomorrow" email (delivered 14 December).
 - [x] Create a trip, find a stop with place search.
-- [ ] Add a booking.
+- [x] Add a booking.
 - [x] Map tab shows MapTiler's map.
-- [ ] A trip shows its weather.
-- [ ] Upload a photo.
-- [ ] Make a trip public: opens logged out at `/t/…`, appears in Explore for others. Share the
-      link in a messaging app and check the preview.
+- [x] A trip shows its weather.
+- [x] Upload a photo.
+- [x] Make a trip public: opens logged out at `/t/…`, appears in Explore for others. Share the
+      link in a messaging app and check the preview. Checked 14 December with the test trip: opens
+      logged out, listed on Explore and in the sitemap, preview tags and image work; the
+      confirmation number, private note and email address stay hidden.
 - [ ] Subscribe to a trip's calendar in Google Calendar.
 - [ ] Phone: Add to Home Screen, open a trip, flight mode on, open it again.
 - [ ] Profile → Download or delete: download your data; delete a test account.
