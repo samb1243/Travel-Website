@@ -85,9 +85,9 @@ and Open-Meteo a commercial plan; see section 1.
       limit in the Anthropic console.
 - [ ] **Tips** (optional): make a Ko-fi, Buy Me a Coffee or Stripe payment link page and set
       `SUPPORT_URL`. Tips are income: keep a note of them for tax.
-- [ ] **Feedback form:** the Google Form is made (15 December). Set `FEEDBACK_URL` in Vercel
-      (Production) to its share link, ending in `/viewform`, and redeploy; then open `/feedback`
-      and send a test answer. The privacy policy then lists Google Forms (dated 15 December).
+- [x] **Feedback form:** `/feedback` links to the Google Form; `FEEDBACK_URL` is set in Vercel
+      (Production) to its share link, ending in `/viewform`. Live 15 December, and a test answer
+      arrived. To use another form, change `FEEDBACK_URL` and redeploy.
 - [ ] **Partner links** (optional, earns commission): join Booking.com's affiliate partner
       programme and GetYourGuide's partner programme (or one network such as Travelpayouts);
       set `BOOKING_AFFILIATE_ID` and `GETYOURGUIDE_PARTNER_ID`, and `PARTNER_<KIND>_URL` /
