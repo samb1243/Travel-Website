@@ -37,8 +37,9 @@ export default function TermsPage() {
           <li>{APP_NAME} is free. If we ever add paid features, we&apos;ll tell you the price and terms before you pay for anything.</li>
           {tips && (
             <li>
-              Tips (&ldquo;Support {APP_NAME}&rdquo;) are optional one-off gifts towards running the site. They don&apos;t buy features or
-              change how your account is treated, and are paid on the tip site, under its terms.
+              Tips (&ldquo;Support {APP_NAME}&rdquo;) are optional gifts towards running the site, one-off or monthly. They don&apos;t buy
+              features or change how your account is treated, and are paid on the tip site, under its terms. You can cancel a monthly tip
+              there at any time; deleting your {APP_NAME} account doesn&apos;t stop it.
             </li>
           )}
           <li>You can delete your account any time in Profile → Download or delete.</li>

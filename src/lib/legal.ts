@@ -11,7 +11,7 @@ type Env = Record<string, string | undefined>;
 
 /** Bump these when the wording changes in a way people should know about */
 export const PRIVACY_UPDATED = "15 December 2026";
-export const TERMS_UPDATED = "5 December 2026";
+export const TERMS_UPDATED = "15 December 2026";
 
 export type Operator = {
   /** The person or business responsible, e.g. "Sam Smith" or "Wayfold Ltd" */

@@ -85,9 +85,9 @@ and Open-Meteo a commercial plan; see section 1.
       limit in the Anthropic console.
 - [x] **Tips** (the first income, 15 December): `SUPPORT_URL` is set in Vercel (Production) to
       https://ko-fi.com/wayfold. Vercel support said the free plan is fine for now with tips; ask
-      again before turning on partner links. On Ko-fi: opt out of the 5% fee on one-off tips, and
-      keep monthly tips off (the terms promise one-off gifts). Tips are income: keep a note of
-      them for tax.
+      again before turning on partner links. One-off and monthly tips are both on. On Ko-fi: opt
+      out of the 5% fee on one-off tips (it always takes 5% of monthly ones unless you pay for
+      Ko-fi Gold). Tips are income: keep a note of them for tax.
 - [x] **Feedback form:** `/feedback` links to the Google Form; `FEEDBACK_URL` is set in Vercel
       (Production) to its share link, ending in `/viewform`. Live 15 December, and a test answer
       arrived. To use another form, change `FEEDBACK_URL` and redeploy.
