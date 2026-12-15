@@ -83,16 +83,20 @@ and Open-Meteo a commercial plan; see section 1.
       consent screen from "Testing" to "In production", or only your test users can sign in.
 - [ ] **Claude email reading** (optional): set `ANTHROPIC_API_KEY`, and a monthly spending
       limit in the Anthropic console.
-- [ ] **Tips** (optional): make a Ko-fi, Buy Me a Coffee or Stripe payment link page and set
-      `SUPPORT_URL`. Tips are income: keep a note of them for tax.
+- [x] **Tips** (the first income, 15 December): `SUPPORT_URL` is set in Vercel (Production) to
+      https://ko-fi.com/wayfold. Vercel support said the free plan is fine for now with tips; ask
+      again before turning on partner links. On Ko-fi: opt out of the 5% fee on one-off tips, and
+      keep monthly tips off (the terms promise one-off gifts). Tips are income: keep a note of
+      them for tax.
 - [x] **Feedback form:** `/feedback` links to the Google Form; `FEEDBACK_URL` is set in Vercel
       (Production) to its share link, ending in `/viewform`. Live 15 December, and a test answer
       arrived. To use another form, change `FEEDBACK_URL` and redeploy.
-- [ ] **Partner links** (optional, earns commission): join Booking.com's affiliate partner
-      programme and GetYourGuide's partner programme (or one network such as Travelpayouts);
-      set `BOOKING_AFFILIATE_ID` and `GETYOURGUIDE_PARTNER_ID`, and `PARTNER_<KIND>_URL` /
-      `_NAME` for flights, trains and buses or eSIMs (README → Partner links). Read each
-      programme's terms on labelling links.
+- [ ] **Partner links** (after tips, once there are regular visitors): join GetYourGuide's
+      partner programme (`GETYOURGUIDE_PARTNER_ID`). Booking.com now signs partners up through
+      affiliate networks (Travelpayouts, or CJ), whose tracking links go in `PARTNER_STAYS_URL`
+      rather than `BOOKING_AFFILIATE_ID`; make those links encode place names and leave out
+      empty dates first. Other kinds: README → Partner links. Read each programme's terms on
+      labelling links.
 - [x] Check each service's free-tier limits and terms against how you'll use it. Checked 14
       December (what runs out first, and what happens):
       - **Neon** (1 GB storage, 100 compute hours a month, up to 2 CU): compute runs whenever the
@@ -110,8 +114,10 @@ and Open-Meteo a commercial plan; see section 1.
         second for the whole site): fine at this size; both cached.
       - **ExchangeRate-API** (open access, free for commercial use too): needs a "Rates By
         Exchange Rate API" link on the pages that use its rates (added to the footer of every page).
-      - Going commercial (tips, partner ids) means Vercel Pro, Open-Meteo's and MapTiler's paid
-        plans. Watch Neon and Resend usage first; they're the ones to upgrade as people join.
+      - Going commercial: partner links mean Vercel Pro ($20 a month), MapTiler Flex ($30) and
+        an Open-Meteo plan (about $29, or $99 to keep "typical weather", which uses past
+        weather). Tips alone are fine on Open-Meteo's free plan. Prices checked 15 December.
+        Watch Neon and Resend usage first; they're the ones to upgrade as people join.
 
 ## 4. Legal
 
