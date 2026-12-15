@@ -73,7 +73,8 @@ export default function PrivacyPage() {
             → Emails or from any email).
           </li>
           <li>
-            <strong>Keeping the site safe</strong> (legitimate interest): rate limits, sign-in records, short-lived server logs.
+            <strong>Keeping the site safe and working</strong> (legitimate interest): rate limits, sign-in records, short-lived server
+            logs, and error reports: what broke, on which kind of page and in which browser, with email addresses and links taken out.
           </li>
         </ul>
       </LegalSection>

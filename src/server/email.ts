@@ -7,6 +7,8 @@ type Email = {
   text: string;
   /** e.g. List-Unsubscribe, so mail apps show their own "unsubscribe" button */
   headers?: Record<string, string>;
+  /** Resend sends emails with the same key (and contents) once in 24 hours */
+  idempotencyKey?: string;
 };
 
 // Emails (password resets) go out through Resend when RESEND_API_KEY and
@@ -25,13 +27,16 @@ export async function sendEmail(email: Email): Promise<void> {
   if (emailConfigured()) {
     client ??= new Resend(process.env.RESEND_API_KEY);
     try {
-      const { error } = await client.emails.send({
-        from: process.env.EMAIL_FROM!, // e.g. "Wayfold <hello@yourdomain.com>"
-        to: email.to,
-        subject: email.subject,
-        text: email.text,
-        headers: email.headers,
-      });
+      const { error } = await client.emails.send(
+        {
+          from: process.env.EMAIL_FROM!, // e.g. "Wayfold <hello@yourdomain.com>"
+          to: email.to,
+          subject: email.subject,
+          text: email.text,
+          headers: email.headers,
+        },
+        email.idempotencyKey ? { idempotencyKey: email.idempotencyKey } : undefined,
+      );
       if (error) console.error(`[email] Resend refused "${email.subject}": ${error.message}`);
     } catch (e) {
       console.error(`[email] Couldn't reach Resend for "${email.subject}":`, e instanceof Error ? e.message : e);

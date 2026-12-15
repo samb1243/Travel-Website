@@ -178,4 +178,7 @@ and Open-Meteo a commercial plan; see section 1.
 - [ ] Forwarding address for booking emails (needs an inbound email service, e.g. Postmark).
 - [ ] With many users: move photos to file storage (Vercel Blob or Cloudflare R2), and place
       search to a paid geocoder.
-- [ ] Error alerts (e.g. Sentry), so you hear about problems before users do.
+- [x] Error alerts, so you hear about problems before users do: built in, emailed through Resend
+      to `ALERT_EMAIL` (or `LEGAL_EMAIL` if that isn't set). README → Error alerts.
+- [ ] An uptime checker (e.g. UptimeRobot) on `https://www.wayfold.site/api/health`: error alerts
+      can't tell you when the whole site is down.

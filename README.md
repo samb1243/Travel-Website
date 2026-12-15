@@ -297,6 +297,21 @@ An optional tip link (`src/lib/support.ts`), shown in the footer and under Profi
 (`https://` only). Tips are voluntary and unlock nothing; payment happens on that site, so
 Wayfold never handles card details. Hidden until set.
 
+### Error alerts
+
+The live site emails you when something breaks (`src/server/alerts.ts`), to `ALERT_EMAIL` or,
+if that isn't set, `LEGAL_EMAIL`. It covers errors on the server (pages, actions, the API, the
+daily job: `src/instrumentation.ts`), log-in errors (`src/lib/auth.ts`), pages that crash in a
+visitor's browser (`/api/errors`), and not being able to reach the database.
+
+- The same problem is emailed once a day, with at most 10 alerts a day (3 of them from
+  browsers), so they can't use up Resend's allowance.
+- Email addresses, links, ids and tokens are taken out. The alert has the error, the kind of
+  page and a reference to search for in Vercel's logs.
+- Off in development and on `localhost`. `ALERT_EMAIL=off` stops them on the live site.
+- They can't tell you the site is down altogether, or that emails aren't going out. For that,
+  point a free uptime checker at `/api/health`.
+
 ### Feedback and bug reports
 
 `/feedback` (public) says what makes a useful bug report and links to a Google Form. Set

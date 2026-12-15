@@ -1,11 +1,13 @@
 import "server-only";
 import { betterAuth } from "better-auth";
-import { APIError, createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware, isAPIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { APP_NAME } from "@/lib/brand";
+import { isLiveSite } from "@/lib/env-check";
 import { sanitizeUserFields, TERMS_REQUIRED } from "@/lib/validation/auth";
 import { db } from "@/lib/db";
+import { reportError } from "@/server/alerts";
 import { sendEmail } from "@/server/email";
 
 export const googleEnabled = Boolean(
@@ -94,6 +96,16 @@ If you didn't ask for this, ignore this email: nothing changes.`,
   // Profile changes go through our own validated action (src/server/actions/profile.ts),
   // so Better Auth's generic "update user" endpoint is switched off.
   disabledPaths: ["/update-user", "/send-verification-email"],
+
+  // Better Auth answers its own errors, so they'd never reach src/instrumentation.ts.
+  // Expected ones (a wrong password, a taken email) are API errors below 500.
+  onAPIError: {
+    onError: async (error) => {
+      if (isAPIError(error) && error.statusCode < 500) return;
+      console.error("[auth]", error);
+      if (isLiveSite(process.env)) await reportError(error, { where: "/api/auth", doing: "logging in or signing up" });
+    },
+  },
 
   // Signing up with email needs the "I agree to the terms and privacy policy"
   // box ticked, checked here as well as in the form.

@@ -1,11 +1,15 @@
 "use client"; // Error boundaries must be Client Components
 
+import { useEffect } from "react";
+import { reportBrowserError } from "@/lib/report-browser-error";
+
 /**
  * Last resort, when even the site's own layout fails. It replaces the whole
  * page, so it carries its own minimal styles (in the site's colours, light and
  * dark) instead of the app's stylesheet.
  */
-export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
+export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
+  useEffect(() => reportBrowserError(error), [error]);
   return (
     <html lang="en">
       <body

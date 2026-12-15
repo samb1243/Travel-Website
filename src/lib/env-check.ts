@@ -6,6 +6,12 @@ import { feedbackFormFrom } from "@/lib/feedback";
 
 type Env = Record<string, string | undefined>;
 
+/** A deployed site, not development, a build, or a production build run on your own computer */
+export const isLiveSite = (env: Env) =>
+  env.NODE_ENV === "production" &&
+  env.NEXT_PHASE !== "phase-production-build" &&
+  !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(env.BETTER_AUTH_URL ?? "");
+
 export function checkProductionSettings(env: Env): { errors: string[]; warnings: string[] } {
   const errors: string[] = [];
   const warnings: string[] = [];

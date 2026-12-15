@@ -5,6 +5,7 @@ import Link from "next/link";
 import { RotateCcwIcon, TriangleAlertIcon } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
+import { reportBrowserError } from "@/lib/report-browser-error";
 
 /**
  * When a page breaks, inside the normal header and layout. Server errors
@@ -14,6 +15,7 @@ import { Button } from "@/components/ui/button";
 export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
+    reportBrowserError(error);
   }, [error]);
   const ref = error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : null;
 
