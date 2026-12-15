@@ -7,6 +7,7 @@ import { ExploreFilters } from "@/components/shared/explore-filters";
 import { ExploreTripCard } from "@/components/shared/explore-trip-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { APP_NAME } from "@/lib/brand";
 import { exploreHref, hasFilters, PAGE_SIZE, parseExploreFilters } from "@/lib/explore";
 import { plural } from "@/lib/format";
 import { listExploreCountries, listPublicTrips } from "@/server/shared-trips";
@@ -14,7 +15,7 @@ import { getCurrentUser } from "@/server/session";
 
 export const metadata: Metadata = {
   title: "Explore trips",
-  description: "Real trip plans from other travellers. Find one you like and copy it to make it yours.",
+  description: "Trip plans with the route, bookings and budget worked out. Find one you like and copy it to make it yours.",
 };
 
 export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
@@ -22,7 +23,9 @@ export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
     <div className="space-y-6">
       <div>
         <h1 className="font-heading text-4xl leading-none font-black tracking-[-0.02em] md:text-5xl">Explore trips</h1>
-        <p className="text-muted-foreground">Real routes from other travellers. Copy one and make it yours.</p>
+        <p className="text-muted-foreground">
+          Find a trip you like, copy it and make it yours. Trips by {APP_NAME} are examples, with estimated prices.
+        </p>
       </div>
       <Suspense fallback={<ExploreSkeleton />}>
         <Results searchParams={searchParams} />

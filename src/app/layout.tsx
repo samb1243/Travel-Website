@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     template: `%s · ${APP_NAME}`,
   },
   description:
-    "Keep your route, bookings, links and budget in one place, and copy other travellers' trips.",
+    "Keep your route, bookings, links and budget in one place, and copy public trips to make your own.",
 };
 
 export const viewport: Viewport = {

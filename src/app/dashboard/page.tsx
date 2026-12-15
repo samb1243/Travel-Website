@@ -80,7 +80,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
             </div>
           }
         >
-          Start from scratch, or copy a public trip someone else has already planned and make it yours.
+          Start from scratch, or copy a public trip from Explore and make it yours.
         </EmptyState>
       ) : (
         <>
