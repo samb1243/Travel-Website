@@ -113,7 +113,7 @@ under `/profile/…`; on a computer the list stays on the left (`src/components/
 | Privacy | **Trip privacy**: whether new trips start private, unlisted or public; show your name on shared trips, or "A Wayfold traveller" |
 | Appearance | **Light or dark** (kept on each device) · **Colours** · **Time and units**: 24- or 12-hour times, km and °C or miles and °F |
 | Your data | **Trips on this device** (what's saved for offline use, and a switch to stop saving them on a shared computer) · **Download or delete** |
-| Help and about | Support Wayfold (when `SUPPORT_URL` is set), partner links, privacy policy, terms |
+| Help and about | Feedback and bug reports (when `FEEDBACK_URL` is set), Support Wayfold (when `SUPPORT_URL` is set), partner links, privacy policy, terms |
 
 - **Changing your email** sends a link to the new address (printed in the terminal in
   development); the email changes only once it's opened, and the old address is told. An
@@ -296,6 +296,13 @@ An optional tip link (`src/lib/support.ts`), shown in the footer and under Profi
 `SUPPORT_URL` is set to your own Ko-fi, Buy Me a Coffee, Stripe payment link or similar
 (`https://` only). Tips are voluntary and unlock nothing; payment happens on that site, so
 Wayfold never handles card details. Hidden until set.
+
+### Feedback and bug reports
+
+`/feedback` (public) says what makes a useful bug report and links to a Google Form. Set
+`FEEDBACK_URL` to the form's share link (`src/lib/feedback.ts`): that also shows the page in the
+footer and under Profile → Help and about, and lists Google Forms on `/privacy`. Until then the
+page gives `LEGAL_EMAIL` instead.
 
 ### Partner links
 

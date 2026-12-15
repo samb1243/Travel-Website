@@ -38,6 +38,12 @@ describe("checkProductionSettings", () => {
     expect(checkProductionSettings({ ...good, LEGAL_EMAIL: "" }).warnings).toEqual([expect.stringContaining("LEGAL_NAME / LEGAL_EMAIL")]);
   });
 
+  it("warns when the feedback form's link can't be used", () => {
+    expect(checkProductionSettings({ ...good, FEEDBACK_URL: "https://forms.gle/abc123" }).warnings).toEqual([]);
+    const editor = { ...good, FEEDBACK_URL: "https://docs.google.com/forms/d/1abc/edit" };
+    expect(checkProductionSettings(editor).warnings).toEqual([expect.stringContaining("FEEDBACK_URL")]);
+  });
+
   it("only warns about optional services", () => {
     const { errors, warnings } = checkProductionSettings({ ...good, RESEND_API_KEY: "", NEXT_PUBLIC_MAPTILER_KEY: undefined, GOOGLE_CLIENT_ID: "x", CRON_SECRET: "" });
     expect(errors).toEqual([]);

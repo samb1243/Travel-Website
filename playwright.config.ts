@@ -61,6 +61,8 @@ export default defineConfig({
       WEATHER: "off",
       // Shows the tip link (never opened by the tests)
       SUPPORT_URL: "https://ko-fi.com/wayfold-test",
+      // Shows the feedback links (the form is never opened by the tests)
+      FEEDBACK_URL: "https://forms.gle/wayfold-test",
       NEXT_TELEMETRY_DISABLED: "1",
     },
   },

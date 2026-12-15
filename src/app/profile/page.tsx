@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/user-avatar";
 import { cleanCustomColors } from "@/lib/colors";
 import { db } from "@/lib/db";
+import { feedbackFormFrom } from "@/lib/feedback";
 import { plural } from "@/lib/format";
 import { supportLinkFrom } from "@/lib/support";
 import { VISIBILITY_META } from "@/lib/trip-types";
@@ -62,7 +63,7 @@ async function Profile() {
       </div>
 
       <SettingsList
-        groups={settingsGroups(supportLinkFrom(process.env))}
+        groups={settingsGroups(supportLinkFrom(process.env), feedbackFormFrom(process.env) !== null)}
         variant="full"
         values={{
           devices: devices > 1 ? plural(devices, "device") : "Just this one",

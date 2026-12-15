@@ -5,6 +5,7 @@ import {
   HeartIcon,
   KeyRoundIcon,
   LockIcon,
+  MessageSquareIcon,
   MonitorSmartphoneIcon,
   PaletteIcon,
   RulerIcon,
@@ -33,6 +34,7 @@ export type SettingsKey =
   | "units"
   | "offline"
   | "data"
+  | "feedback"
   | "support"
   | "partners"
   | "privacy-policy"
@@ -49,7 +51,7 @@ export type SettingsLinkDef = {
 
 export type SettingsGroup = { title: string; links: SettingsLinkDef[] };
 
-export function settingsGroups(support: SupportLink | null): SettingsGroup[] {
+export function settingsGroups(support: SupportLink | null, feedback: boolean): SettingsGroup[] {
   return [
     {
       title: "Your account",
@@ -85,6 +87,9 @@ export function settingsGroups(support: SupportLink | null): SettingsGroup[] {
     {
       title: "Help and about",
       links: [
+        ...(feedback
+          ? [{ key: "feedback" as const, href: "/feedback", label: "Feedback and bug reports", icon: MessageSquareIcon }]
+          : []),
         ...(support
           ? [{ key: "support" as const, href: support.href, label: `Support ${APP_NAME}`, icon: HeartIcon, external: { via: support.via } }]
           : []),

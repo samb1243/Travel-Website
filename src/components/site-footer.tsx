@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SupportLink } from "@/components/support-link";
 import { APP_NAME } from "@/lib/brand";
+import { feedbackFormFrom } from "@/lib/feedback";
 import { supportLinkFrom } from "@/lib/support";
 
 const LINKS = [
@@ -27,6 +28,11 @@ export function SiteFooter() {
             </Link>
           ))}
         </nav>
+        {feedbackFormFrom(process.env) ? (
+          <Link href="/feedback" className="inline-flex min-h-11 items-center hover:text-foreground hover:underline">
+            Feedback
+          </Link>
+        ) : null}
         <a
           href="https://www.exchangerate-api.com"
           target="_blank"

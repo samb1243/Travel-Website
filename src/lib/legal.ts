@@ -4,12 +4,13 @@
 // set, the pages show a visible placeholder and the live server warns.
 // Pure (unit-tested).
 
+import { feedbackFormFrom } from "@/lib/feedback";
 import { supportLinkFrom } from "@/lib/support";
 
 type Env = Record<string, string | undefined>;
 
 /** Bump these when the wording changes in a way people should know about */
-export const PRIVACY_UPDATED = "14 December 2026";
+export const PRIVACY_UPDATED = "15 December 2026";
 export const TERMS_UPDATED = "5 December 2026";
 
 export type Operator = {
@@ -106,12 +107,21 @@ export const SUBPROCESSORS = [
     href: "https://policies.google.com/privacy",
     only: "google",
   },
+  {
+    name: "Google Forms",
+    purpose: "Collects feedback and bug reports",
+    data: "What you write in the form. Opening it is a visit to Google, which sees your IP address",
+    where: "USA and worldwide",
+    when: "Only if you open the feedback form",
+    href: "https://policies.google.com/privacy",
+    only: "feedback",
+  },
 ] as const;
 
 export type Subprocessor = (typeof SUBPROCESSORS)[number];
 
 /** Optional features that send data to another company, each on only once it's set up */
-export type OptionalServices = { google: boolean; claude: boolean; tips: boolean };
+export type OptionalServices = { google: boolean; claude: boolean; tips: boolean; feedback: boolean };
 
 export function optionalServicesFrom(env: Env): OptionalServices {
   const set = (k: string) => Boolean(env[k]?.trim());
@@ -119,6 +129,7 @@ export function optionalServicesFrom(env: Env): OptionalServices {
     google: set("GOOGLE_CLIENT_ID") && set("GOOGLE_CLIENT_SECRET"),
     claude: set("ANTHROPIC_API_KEY"),
     tips: supportLinkFrom(env) !== null,
+    feedback: feedbackFormFrom(env) !== null,
   };
 }
 

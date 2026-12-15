@@ -27,16 +27,17 @@ describe("the services list matches the site's setup", () => {
   const names = (env: Record<string, string>) => subprocessorsFor(env).map((s) => s.name);
   const neon = (env: Record<string, string>) => subprocessorsFor(env).find((s) => s.name === "Neon")!.where;
 
-  it("leaves out Google sign-in, Claude and tips until they're set up", () => {
-    expect(optionalServicesFrom({})).toEqual({ google: false, claude: false, tips: false });
+  it("leaves out Google sign-in, Claude, tips and the feedback form until they're set up", () => {
+    expect(optionalServicesFrom({})).toEqual({ google: false, claude: false, tips: false, feedback: false });
     expect(names({})).not.toEqual(expect.arrayContaining(["Google"]));
+    expect(names({})).not.toContain("Google Forms");
     expect(names({})).not.toContain("Anthropic");
     expect(names({})).toEqual(expect.arrayContaining(["Vercel", "Neon", "Resend", "MapTiler", "Open-Meteo"]));
   });
 
   it("lists each optional service once it's set up", () => {
-    const env = { GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret", ANTHROPIC_API_KEY: "key", SUPPORT_URL: "https://ko-fi.com/wayfold" };
-    expect(optionalServicesFrom(env)).toEqual({ google: true, claude: true, tips: true });
+    const env = { GOOGLE_CLIENT_ID: "id", GOOGLE_CLIENT_SECRET: "secret", ANTHROPIC_API_KEY: "key", SUPPORT_URL: "https://ko-fi.com/wayfold", FEEDBACK_URL: "https://forms.gle/abc123" };
+    expect(optionalServicesFrom(env)).toEqual({ google: true, claude: true, tips: true, feedback: true });
     expect(names(env)).toEqual(SUBPROCESSORS.map((s) => s.name));
   });
 

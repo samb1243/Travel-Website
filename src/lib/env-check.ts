@@ -2,6 +2,8 @@
 // (src/instrumentation.ts): missing essentials stop it with a clear message;
 // missing optional services only warn, since the app works without them.
 
+import { feedbackFormFrom } from "@/lib/feedback";
+
 type Env = Record<string, string | undefined>;
 
 export function checkProductionSettings(env: Env): { errors: string[]; warnings: string[] } {
@@ -36,6 +38,9 @@ export function checkProductionSettings(env: Env): { errors: string[]; warnings:
   }
   if (set("GOOGLE_CLIENT_ID") !== set("GOOGLE_CLIENT_SECRET")) {
     warnings.push("Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or neither: Google sign-in is off.");
+  }
+  if (set("FEEDBACK_URL") && !feedbackFormFrom(env)) {
+    warnings.push("FEEDBACK_URL isn't a Google Form's share link (Send → link, not the editor's address): the feedback form is off.");
   }
   return { errors, warnings };
 }
