@@ -5,6 +5,8 @@ describe("slugify", () => {
   it("handles accents, ampersands and punctuation", () => {
     expect(slugify("Thailand, Laos & Vietnam!")).toBe("thailand-laos-and-vietnam");
     expect(slugify("Schönbrunn – Côte d'Azur")).toBe("schonbrunn-cote-d-azur");
+    expect(slugify("Tromsø, Ærø & Kraków")).toBe("tromso-aero-and-krakow");
+    expect(slugify("Straße to Łódź")).toBe("strasse-to-lodz");
   });
 });
 

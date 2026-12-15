@@ -149,8 +149,16 @@ and Open-Meteo a commercial plan; see section 1.
 
 ## 6. Launch day and after
 
-- [ ] Tell people: share a public trip of your own as the first example on Explore (Explore is
-      empty until real people publish trips; the demo trips never go live).
+- [x] Load the ten example trips onto the live site, so Explore isn't empty. They're owned by a
+      "Wayfold" account that nobody can log in to and that sends no emails
+      (`prisma/examples-data.ts`). In Neon: the project → **Connect** → copy the connection
+      string, then in PowerShell in the project folder (paste it in place of `<url>`):
+      `$env:DATABASE_URL = "<url>"; npm run db:examples; Remove-Item Env:DATABASE_URL`.
+      It prints a link for each trip. Running it again replaces them; nobody else's trips are
+      touched. To change one, edit `examples-data.ts` and run it again.
+      Loaded 2026-12-15: all 10 on Explore with their cover photos and in the sitemap; trip
+      pages open logged out and the maps show the MapTiler logo.
+- [ ] Tell people: share a public trip of your own on Explore too (the demo trips never go live).
 - [ ] Watch Vercel Logs and Neon's usage for the first few days.
 - [ ] Know how to restore: Neon keeps a short history you can restore from (longer on paid
       plans). Consider a paid plan once people rely on it.

@@ -1,7 +1,12 @@
 const ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"; // no look-alikes (l/1, o/0)
 
+// Letters that don't break down into a plain letter plus an accent
+const LETTERS: Record<string, string> = { ø: "o", æ: "ae", å: "a", ß: "ss", ł: "l", đ: "d", ð: "d", þ: "th", œ: "oe", ı: "i" };
+
 export function slugify(text: string): string {
   return text
+    .toLowerCase()
+    .replace(/[øæßłđðþœı]/g, (c) => LETTERS[c])
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()

@@ -17,6 +17,7 @@
     "db:migrate": "prisma migrate dev",
     "db:reset": "prisma migrate reset",
     "db:seed": "prisma db seed",
+    "db:examples": "tsx prisma/load-examples.ts",
     "db:studio": "prisma studio",
     "test:integration": "vitest run --project integration",
     "test:all": "vitest run",
