@@ -76,6 +76,10 @@ export default function PrivacyPage() {
             <strong>Keeping the site safe and working</strong> (legitimate interest): rate limits, sign-in records, short-lived server
             logs, and error reports: what broke, on which kind of page and in which browser, with email addresses and links taken out.
           </li>
+          <li>
+            <strong>Seeing how the site is doing</strong> (legitimate interest): weekly totals, such as how many accounts and trips there
+            are. Numbers only, not who they belong to.
+          </li>
         </ul>
       </LegalSection>
 

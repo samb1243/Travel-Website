@@ -68,7 +68,8 @@ and don't change it later: changing it signs everybody out.
    | `ANTHROPIC_API_KEY` | optional |
    | `LEGAL_NAME`, `LEGAL_EMAIL` | who runs the site, shown on `/privacy` and `/terms` (the live server warns until set) |
    | `LEGAL_ADDRESS`, `LEGAL_LAW` | optional: a postal address (a business must publish one); whose law applies (default England and Wales) |
-   | `ALERT_EMAIL` | optional: where emails about errors on the site go (default `LEGAL_EMAIL`; `off` stops them) |
+   | `ALERT_EMAIL` | optional: where emails about errors on the site go (default `LEGAL_EMAIL`; `off` stops them, and the weekly numbers) |
+   | `WEEKLY_STATS` | optional: `off` stops the Monday email with the week's totals, which goes to the same address |
    | `SUPPORT_URL` | optional: your tip page (Ko-fi, Buy Me a Coffee, Stripe…), `https://` only |
    | `FEEDBACK_URL` | optional: your feedback Google Form's share link (Send → link), shown on `/feedback` |
    | `BOOKING_AFFILIATE_ID`, `GETYOURGUIDE_PARTNER_ID` | optional: partner ids, once you've joined their programmes (more in README → Partner links) |

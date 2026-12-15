@@ -181,5 +181,7 @@ and Open-Meteo a commercial plan; see section 1.
 - [x] Error alerts, so you hear about problems before users do: built in, emailed through Resend
       to `ALERT_EMAIL` (or `LEGAL_EMAIL` if that isn't set). Live 15 December, and a test alert arrived.
       README → Error alerts.
+- [x] Weekly numbers (accounts and trips), emailed every Monday to the same address. README →
+      Weekly numbers.
 - [ ] An uptime checker (e.g. UptimeRobot) on `https://www.wayfold.site/api/health`: error alerts
       can't tell you when the whole site is down.

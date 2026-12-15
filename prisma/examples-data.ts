@@ -5,6 +5,7 @@
 // Day numbers are offsets from the trip's start date (day 0 = startDate).
 // Items go under the stop you are *at* (or leaving, for onward transport).
 
+import { EXAMPLES_EMAIL } from "../src/lib/brand";
 import type { SeedItem, SeedLink, SeedTrip } from "./seed-data";
 
 /** The account that owns them. Nobody can log in to it (it has no password),
@@ -12,7 +13,7 @@ import type { SeedItem, SeedLink, SeedTrip } from "./seed-data";
  *  can register it. */
 export const EXAMPLES_USER = {
   name: "Wayfold",
-  email: "examples@wayfold.site",
+  email: EXAMPLES_EMAIL,
   homeCurrency: "GBP",
 };
 

@@ -312,6 +312,17 @@ visitor's browser (`/api/errors`), and not being able to reach the database.
 - They can't tell you the site is down altogether, or that emails aren't going out. For that,
   point a free uptime checker at `/api/health`.
 
+### Weekly numbers
+
+On Mondays the daily job also emails whoever runs the site how the last week (Monday to Sunday,
+UTC) went: accounts and trips, new and in total (`src/server/weekly-stats.ts`). It goes to the
+same address as the error alerts; `WEEKLY_STATS=off` stops it.
+
+- Totals only, never names or email addresses.
+- The example trips and the account that owns them aren't counted. Neither is anything deleted
+  since, so it's what exists, not everything there has ever been.
+- Nothing is sent if the Monday job doesn't run. It isn't sent later in the week.
+
 ### Feedback and bug reports
 
 `/feedback` (public) says what makes a useful bug report and links to a Google Form. Set
