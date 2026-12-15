@@ -128,8 +128,8 @@ and Open-Meteo a commercial plan; see section 1.
 - [ ] Have a lawyer look over both pages. They're a careful starting point, not legal advice.
 - [ ] UK: check whether you must pay the ICO data protection fee (most people processing
       personal data for a service do; from about £50 a year).
-- [ ] An inbox for `LEGAL_EMAIL` that you actually read: data requests have a one-month
-      deadline.
+- [x] An inbox for `LEGAL_EMAIL` that you actually read: data requests have a one-month
+      deadline. A test alert sent there arrived on 15 December.
 
 ## 5. Check the live site (step 8)
 
@@ -179,6 +179,7 @@ and Open-Meteo a commercial plan; see section 1.
 - [ ] With many users: move photos to file storage (Vercel Blob or Cloudflare R2), and place
       search to a paid geocoder.
 - [x] Error alerts, so you hear about problems before users do: built in, emailed through Resend
-      to `ALERT_EMAIL` (or `LEGAL_EMAIL` if that isn't set). README → Error alerts.
+      to `ALERT_EMAIL` (or `LEGAL_EMAIL` if that isn't set). Live 15 December, and a test alert arrived.
+      README → Error alerts.
 - [ ] An uptime checker (e.g. UptimeRobot) on `https://www.wayfold.site/api/health`: error alerts
       can't tell you when the whole site is down.
