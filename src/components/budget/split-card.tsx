@@ -87,10 +87,10 @@ export function SplitCard({
       </div>
 
       {!nobodyPaidYet ? (
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {s.people.map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-3 rounded-xl border bg-background px-3 py-2.5">
-              <span className="min-w-0">
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border bg-background px-3 py-2.5">
+              <span className="min-w-0 flex-[1_1_9rem]">
                 <span className="block truncate font-semibold">{nameOf(p.id)}</span>
                 <span className="block text-xs text-muted-foreground">
                   Paid {money(p.paid)} · share {money(p.share)}
@@ -98,7 +98,7 @@ export function SplitCard({
               </span>
               <span
                 className={cn(
-                  "shrink-0 text-right text-sm font-bold tabular-nums",
+                  "ml-auto shrink-0 text-right text-sm font-bold tabular-nums",
                   p.balance > 0 ? "text-(--k-paid-ink)" : p.balance < 0 ? "text-(--k-to-pay-ink)" : "text-muted-foreground",
                 )}
               >
@@ -117,10 +117,10 @@ export function SplitCard({
               const key = `${t.fromId}>${t.toId}`;
               return (
                 <li key={key} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-background px-3 py-2.5">
-                  <span className="flex min-w-0 flex-1 items-center gap-1.5 text-sm">
-                    <span className="font-semibold">{nameOf(t.fromId)}</span>
+                  <span className="flex min-w-0 flex-[1_1_12rem] flex-wrap items-center gap-x-1.5 text-sm">
+                    <span className="min-w-0 font-semibold">{nameOf(t.fromId)}</span>
                     <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-label="pays" />
-                    <span className="font-semibold">{nameOf(t.toId)}</span>
+                    <span className="min-w-0 font-semibold">{nameOf(t.toId)}</span>
                     <span className="ml-auto font-bold tabular-nums">{money(t.amount)}</span>
                   </span>
                   <Button type="button" variant="outline" className="h-10" disabled={pending} onClick={() => settle(key, t.fromId, t.toId, t.amount)}>

@@ -350,7 +350,7 @@ function AddExpense({
           maxLength={80}
           autoComplete="off"
           placeholder="What for? e.g. Coffee (optional)"
-          className="h-11"
+          className="h-11 text-ellipsis"
         />
         {errors.note ? <p className="text-sm text-destructive">{errors.note}</p> : null}
       </div>
@@ -360,7 +360,8 @@ function AddExpense({
         type="button"
         aria-expanded={more}
         onClick={() => setMore((m) => !m)}
-        className="flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
+        // The padding replaces the gaps above and below: a taller tap area, same look
+        className="-mt-3 mb-0 flex items-center gap-1 py-3 text-sm font-semibold text-muted-foreground hover:text-foreground"
       >
         <ChevronDownIcon className={cn("size-4 transition-transform", more && "rotate-180")} aria-hidden />
         {more ? "Fewer options" : together ? "Date, who paid and split" : "Date"}

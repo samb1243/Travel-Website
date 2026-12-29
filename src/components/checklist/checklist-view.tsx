@@ -405,11 +405,11 @@ function ChecklistRow({
           <button
             type="button"
             onClick={onEdit}
-            className="flex w-full items-start justify-between gap-2 rounded-md text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="-my-2 flex w-full items-start justify-between gap-2 rounded-md py-2 text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <span className="flex min-w-0 items-start gap-2">
               <CategoryTile category={item.category} size="sm" />
-              <span className={cn("font-medium text-pretty", item.status === "NOT_NEEDED" && "text-muted-foreground")}>{item.title}</span>
+              <span className={cn("min-w-0 font-medium text-pretty", item.status === "NOT_NEEDED" && "text-muted-foreground")}>{item.title}</span>
             </span>
             <ItemPrice item={item} tripCurrency={currency} className="text-sm font-medium" />
           </button>
@@ -565,13 +565,13 @@ function ViewTabs({ view, onChange, leftToPay }: { view: Tab; onChange: (v: Tab)
           aria-selected={view === v}
           onClick={() => onChange(v)}
           className={cn(
-            "min-h-11 rounded-xl px-2 text-sm leading-tight font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+            "min-h-11 rounded-xl px-1 text-sm leading-tight sm:px-2 font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
             view === v ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent",
           )}
         >
           {label}
           {v === "payment" && leftToPay > 0 ? (
-            <span className="ml-1 whitespace-nowrap tabular-nums">
+            <span className="ml-1 inline-block whitespace-nowrap tabular-nums">
               · {leftToPay}
               <span className="sr-only"> to pay</span>
             </span>

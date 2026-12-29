@@ -770,6 +770,8 @@ production build:
   unlisted with the owner's name hidden from visitors; logging out another device; asking to
   change your email.
 - **Offline:** after visiting My trips, an upcoming trip opens with the connection off.
+- **Phone width:** no page scrolls sideways at 320px or 390px, with an ordinary trip and one with
+  very long names and prices in the millions (`e2e/long-trip.ts`, removed again afterwards).
 
 ```powershell
 npm run db:up               # needs Postgres running, and Google Chrome installed

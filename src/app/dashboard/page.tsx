@@ -97,7 +97,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/dashboard">, "search
               Find more
             </Link>
           </div>
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {saved.map((t) => (
               <ExploreTripCard key={t.id} trip={t} />
             ))}
@@ -112,7 +112,7 @@ function TripGrid({ title, trips, today }: { title: string; trips: TripCardData[
   return (
     <section className="space-y-4">
       <h2 className="font-heading text-xl font-extrabold">{title}</h2>
-      <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {trips.map((t) => (
           <TripCard key={t.id} trip={t} today={today} />
         ))}

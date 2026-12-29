@@ -46,7 +46,7 @@ async function Overview({ params }: { params: Promise<{ id: string }> }) {
   const overBudget = trip.budget !== null && trip.totalCost > trip.budget;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
       <div className="space-y-8">
         {trip.description ? (
           <p className="text-pretty whitespace-pre-line text-muted-foreground">{trip.description}</p>

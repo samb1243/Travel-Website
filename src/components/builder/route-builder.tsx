@@ -361,7 +361,7 @@ function SortableStop({
           {stop.items.filter((i) => inGroups(i.category, groups)).map((item) => (
             <ItemCard key={item.id} item={item} currency={currency} onEdit={() => onEditItem(item)} />
           ))}
-          <Button variant="ghost" className="h-11 w-full justify-start rounded-xl font-semibold text-muted-foreground" onClick={onAddItem}>
+          <Button variant="ghost" className="h-auto min-h-11 w-full justify-start rounded-xl text-left font-semibold whitespace-normal text-muted-foreground" onClick={onAddItem}>
             <PlusIcon aria-hidden /> Add flight, stay, transport or activity
           </Button>
           <StopIdeas stop={stop} currency={currency} stops={stopOptions} tripId={tripId} />

@@ -72,7 +72,7 @@ async function Results({ searchParams }: Pick<PageProps<"/explore">, "searchPara
             {plural(total, "trip")}
             {hasFilters(filters) ? " match" : ""}
           </p>
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {trips.map((t) => (
               <ExploreTripCard key={t.id} trip={t} />
             ))}

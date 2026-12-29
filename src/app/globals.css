@@ -232,6 +232,8 @@
     @apply bg-background text-foreground;
     font-size: 1rem;
     line-height: 1.55;
+    /* A word too long for its line (a place name, a link) breaks instead of widening the page */
+    overflow-wrap: break-word;
   }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;

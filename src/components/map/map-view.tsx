@@ -64,7 +64,7 @@ export function MapView({ tripId, stops, readOnly = false }: { tripId: string; s
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_340px]">
       <div className="space-y-2">
         {points.length ? (
           <RouteMap

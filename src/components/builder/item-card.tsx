@@ -45,9 +45,9 @@ export function ItemCard({
       >
         <CategoryTile category={item.category} className="mt-0.5" />
         <span className="min-w-0 flex-1 space-y-0.5">
-          <span className="flex items-start justify-between gap-2">
-            <span className="leading-snug font-bold text-pretty">{item.title}</span>
-            <ItemPrice item={item} tripCurrency={currency} className="font-extrabold" />
+          <span className="flex flex-wrap items-start justify-between gap-x-2">
+            <span className="min-w-0 flex-[1_1_6rem] leading-snug font-bold text-pretty">{item.title}</span>
+            <ItemPrice item={item} tripCurrency={currency} className="ml-auto font-extrabold" />
           </span>
           {showRoute ? (
             <span className="block text-sm text-muted-foreground">
@@ -94,9 +94,9 @@ export function ItemCard({
                 href={l.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg border bg-background px-3 text-sm font-semibold hover:bg-accent"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border bg-background px-3 py-1.5 text-sm font-semibold hover:bg-accent"
               >
-                <LinkIcon className="size-4 text-muted-foreground" aria-hidden />
+                <LinkIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 {linkButtonLabel(l)}
                 {l.kind === "CONFIRMATION" ? <LockIcon className="size-3 text-muted-foreground" aria-label="private" /> : null}
               </a>
@@ -139,10 +139,10 @@ export function CopyCode({ code }: { code: string }) {
           toast.error("Couldn't copy. Long-press the code instead.");
         }
       }}
-      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-dashed bg-background px-3 font-mono text-sm font-semibold hover:bg-accent"
+      className="inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-lg border border-dashed bg-background px-3 py-1.5 text-left font-mono text-sm font-semibold wrap-anywhere hover:bg-accent"
       aria-label={`Copy confirmation number ${code}`}
     >
-      {copied ? <CheckIcon className="size-4 text-emerald-600" aria-hidden /> : <CopyIcon className="size-4 text-muted-foreground" aria-hidden />}
+      {copied ? <CheckIcon className="size-4 shrink-0 text-emerald-600" aria-hidden /> : <CopyIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
       {code}
     </button>
   );

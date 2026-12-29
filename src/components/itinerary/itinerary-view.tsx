@@ -240,17 +240,17 @@ function DayCard({
       aria-label={`${day.dayNumber ? `Day ${day.dayNumber}, ` : ""}${formatDate(date, { weekday: true })}`}
     >
       <div className="flex items-start justify-between gap-3 border-b px-4 py-3">
-        <div className="min-w-0">
+        <div className="min-w-min">
           <p className="text-sm font-semibold text-muted-foreground">
             {day.dayNumber ? `Day ${day.dayNumber}` : "Outside the trip dates"}
             {isToday ? <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-primary-foreground normal-case">Today</span> : null}
           </p>
-          <h2 className="font-heading text-lg font-extrabold">{formatDate(date, { weekday: true })}</h2>
+          <h2 className="font-heading text-lg font-extrabold whitespace-nowrap">{formatDate(date, { weekday: true })}</h2>
           {/* Where you end the day */}
           <DayWeatherLine weather={weather} stopId={day.places.at(-1)?.id ?? null} date={day.date} />
         </div>
         {where.length ? (
-          <p className="mt-1 flex min-w-0 flex-wrap items-center justify-end gap-1 text-right text-sm font-medium">
+          <p className="mt-1 flex min-w-0 flex-wrap items-center justify-end gap-1 text-right text-sm font-medium wrap-anywhere">
             {where.map((name, i) => (
               <span key={name + i} className="inline-flex items-center gap-1">
                 {i > 0 ? <ArrowRightIcon className="size-3.5 text-muted-foreground" aria-label="then" /> : null}
@@ -275,8 +275,8 @@ function DayCard({
             ))}
           </ol>
         ) : (
-          <p className="flex items-center gap-2 px-1 py-2 text-sm text-muted-foreground">
-            <SunIcon className="size-4" aria-hidden />
+          <p className="flex items-center gap-2 px-1 py-2 text-sm wrap-anywhere text-muted-foreground">
+            <SunIcon className="size-4 shrink-0" aria-hidden />
             {where.length ? `Free day in ${where.at(-1)}` : "Nothing planned"}
           </p>
         )}
@@ -344,9 +344,9 @@ function Entry({
         >
           <CategoryTile category={item.category} size="sm" />
           <span className="min-w-0 flex-1">
-            <span className="flex items-start justify-between gap-2">
-              <span className="font-medium text-pretty">{item.title}</span>
-              {kind !== "end" ? <ItemPrice item={item} tripCurrency={currency} className="text-sm text-muted-foreground" /> : null}
+            <span className="flex flex-wrap items-start justify-between gap-x-2">
+              <span className="min-w-0 flex-[1_1_6rem] font-medium text-pretty">{item.title}</span>
+              {kind !== "end" ? <ItemPrice item={item} tripCurrency={currency} className="ml-auto text-sm text-muted-foreground" /> : null}
             </span>
             {details ? <span className="block text-sm text-muted-foreground">{details}</span> : null}
             {kind !== "end" && item.address ? <span className="block text-sm text-muted-foreground">{item.address}</span> : null}
@@ -373,9 +373,9 @@ function Entry({
                   href={l.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full border bg-card px-3.5 text-sm font-medium hover:bg-accent"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border bg-card px-3.5 py-1.5 text-sm font-medium hover:bg-accent"
                 >
-                  <LinkIcon className="size-4 text-muted-foreground" aria-hidden />
+                  <LinkIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   {linkButtonLabel(l)}
                 </a>
               );

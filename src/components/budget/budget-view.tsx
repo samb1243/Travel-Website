@@ -122,10 +122,10 @@ export function BudgetView({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
       {/* Total vs budget */}
       <section className="space-y-3 rounded-2xl border bg-card p-4 lg:col-span-2" aria-labelledby={ids("budget-total")}>
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id={ids("budget-total")} className="text-sm font-semibold text-muted-foreground">
               Planned spend
@@ -168,7 +168,8 @@ export function BudgetView({
           </p>
         )}
 
-        <dl className="grid grid-cols-3 gap-2 border-t pt-3">
+        {/* On a phone, big amounts move to a new line instead of running into each other */}
+        <dl className="flex flex-wrap items-end gap-2 border-t pt-3 sm:grid sm:grid-cols-3">
           <Stat label={travellers > 1 ? `Per person (${travellers})` : "Per person"}>{s.perPerson !== null ? whole(s.perPerson) : "—"}</Stat>
           <Stat label={durationDays ? `Per day (${durationDays})` : "Per day"}>{s.perDay !== null ? whole(s.perDay) : "Add dates"}</Stat>
           <Stat label="Per person per day">{s.perPersonPerDay !== null ? whole(s.perPersonPerDay) : "—"}</Stat>
@@ -338,8 +339,8 @@ export function BudgetView({
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="min-w-0">
-      <dt className="truncate text-xs text-muted-foreground">{label}</dt>
+    <div className="min-w-min flex-1 sm:min-w-0">
+      <dt className="text-xs text-muted-foreground sm:truncate">{label}</dt>
       <dd className="font-heading text-lg font-extrabold tabular-nums">{children}</dd>
     </div>
   );

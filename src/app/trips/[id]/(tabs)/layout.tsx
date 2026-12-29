@@ -50,8 +50,9 @@ async function TripHeader({ params }: { params: Promise<{ id: string }> }) {
       <div className="relative overflow-hidden rounded-3xl">
         <TripCover types={trip.types} coverImageUrl={trip.coverImageUrl} priority className="aspect-[5/2] sm:aspect-[21/7]" />
       </div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0 space-y-2">
+      {/* Side by side when the title has room; otherwise the buttons go below it */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-2 sm:flex-[1_1_20rem]">
           <h1 className="font-heading text-[2rem] leading-[0.98] font-black tracking-[-0.02em] text-balance sm:text-5xl">
             {trip.title}
           </h1>
@@ -79,7 +80,7 @@ async function TripHeader({ params }: { params: Promise<{ id: string }> }) {
             </p>
           ) : null}
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
+        <div className="flex max-w-full shrink-0 flex-wrap gap-2">
           <PeopleDialog tripId={trip.id} viewerId={user.id} isOwner={trip.isOwner} {...people} />
           {/* Who changed what: only worth it with more than one person planning */}
           {people.people.length > 1 ? <ActivityPanel tripId={trip.id} viewerId={user.id} unseen={unseen} /> : null}
