@@ -1,7 +1,13 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { CheckCircle2Icon, CopyIcon, MapIcon, WalletIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Signpost } from "@/components/signpost";
+import { plural } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { pickRandom } from "@/lib/pick-random";
+import { listExampleTrips } from "@/server/example-trips";
 
 const FEATURES = [
   {
@@ -26,6 +32,8 @@ const FEATURES = [
   },
 ];
 
+const SIGNPOST = "max-w-md lg:max-w-lg";
+
 export default function HomePage() {
   return (
     <div className="space-y-16 md:space-y-24">
@@ -47,7 +55,10 @@ export default function HomePage() {
             </Button>
           </div>
         </div>
-        <Signpost className="max-w-md lg:max-w-lg" />
+        {/* The same signpost, unseen, holds the space until the trips are picked */}
+        <Suspense fallback={<Signpost className={cn(SIGNPOST, "invisible")} />}>
+          <TripSigns />
+        </Suspense>
       </section>
 
       <section className="grid gap-x-12 gap-y-10 border-t-4 border-foreground pt-10 sm:grid-cols-2">
@@ -64,5 +75,22 @@ export default function HomePage() {
         ))}
       </section>
     </div>
+  );
+}
+
+/** Three of Wayfold's own trips, different ones each time the page is loaded. */
+async function TripSigns() {
+  const trips = await listExampleTrips();
+  await connection(); // from here on, run for every visit
+  const picked = pickRandom(trips, 3);
+  return (
+    <Signpost
+      className={SIGNPOST}
+      boards={
+        picked.length
+          ? picked.map((t) => ({ title: t.title, length: plural(t.days, "day"), href: `/t/${t.slug}` }))
+          : undefined
+      }
+    />
   );
 }

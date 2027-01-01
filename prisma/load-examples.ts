@@ -1,6 +1,7 @@
 // Loads the example trips shown on Explore (prisma/examples-data.ts), owned by
 // the "Wayfold" account. Safe to run repeatedly: it replaces that account's
-// trips and touches nobody else's. Run with:  npm run db:examples
+// trips and touches nobody else's, and people who saved one still have it
+// saved. Run with:  npm run db:examples
 //
 // The account has no password or Google login, so nobody can sign in to it,
 // and its reminder and activity emails are off. On the live site, run it with
@@ -40,12 +41,35 @@ async function main() {
     .then((r) => r.table)
     .catch(() => APPROX_RATES);
 
+  // Replacing a trip would drop it from the lists of everyone who saved it, and
+  // unlink their copies of it. Its slug stays the same, so remember and re-attach.
+  const old = await db.trip.findMany({
+    where: { ownerId: user.id },
+    select: {
+      slug: true,
+      publishedAt: true,
+      savedBy: { select: { userId: true, createdAt: true } },
+      copies: { select: { id: true } },
+    },
+  });
+  const before = new Map(old.map((t) => [t.slug, t]));
+
   const deleted = await db.trip.deleteMany({ where: { ownerId: user.id } });
   if (deleted.count) console.log(`Removed ${deleted.count} existing example trips`);
 
   const users = new Map([[EXAMPLES_USER.email, user.id]]);
   for (const t of EXAMPLE_TRIPS) {
     const { trip, summary } = await createSeedTrip(db, t, users, rates);
+    const was = before.get(trip.slug);
+    if (was) {
+      // Explore lists the newest first, so a trip that was there already keeps its place
+      await db.trip.update({ where: { id: trip.id }, data: { publishedAt: was.publishedAt } });
+      await db.savedTrip.createMany({ data: was.savedBy.map((s) => ({ ...s, tripId: trip.id })) });
+      await db.trip.updateMany({
+        where: { id: { in: was.copies.map((c) => c.id) } },
+        data: { copiedFromTripId: trip.id },
+      });
+    }
     console.log(`✓ ${t.title}: ${summary.durationDays} days, ${summary.countryCodes.join("/")} → /t/${trip.slug}`);
   }
 }

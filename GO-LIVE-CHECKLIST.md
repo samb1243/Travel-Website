@@ -167,6 +167,10 @@ and Open-Meteo a commercial plan; see section 1.
       touched. To change one, edit `examples-data.ts` and run it again.
       Loaded 2026-12-15: all 10 on Explore with their cover photos and in the sitemap; trip
       pages open logged out and the maps show the MapTiler logo.
+- [ ] Load the example trips again, now that there are fifteen (added New Zealand, South Africa,
+      Vietnam, the Canadian Rockies and Morocco, 2027-01-01): same command as above, after the
+      code is live. People who saved one of the first ten still have it saved. The signs on the
+      home page point at these trips, and pick up the new ones within an hour or so.
 - [ ] Tell people: share a public trip of your own on Explore too (the demo trips never go live).
 - [ ] Watch Vercel Logs and Neon's usage for the first few days.
 - [ ] Know how to restore: Neon keeps a short history you can restore from (longer on paid
