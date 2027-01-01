@@ -19,7 +19,20 @@ const db = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
 });
 
+/** Where the trips are going, without the user name or password */
+function target(): string {
+  try {
+    const { hostname, pathname } = new URL(process.env.DATABASE_URL!);
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+    return `${hostname}${pathname}${local ? " (this computer, NOT the live site)" : ""}`;
+  } catch {
+    throw new Error("DATABASE_URL isn't a connection string. Copy it again from Neon.");
+  }
+}
+
 async function main() {
+  const where = target();
+  console.log(`Loading into ${where}`);
   const settings = {
     name: EXAMPLES_USER.name,
     homeCurrency: EXAMPLES_USER.homeCurrency,
@@ -72,6 +85,8 @@ async function main() {
     }
     console.log(`✓ ${t.title}: ${summary.durationDays} days, ${summary.countryCodes.join("/")} → /t/${trip.slug}`);
   }
+  const count = await db.trip.count({ where: { ownerId: user.id } });
+  console.log(`Done: ${count} example trips in ${where}`);
 }
 
 main()
